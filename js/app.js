@@ -1297,6 +1297,8 @@
     bindField("appearance", function(){ return state.appearance; }, function(v){ state.appearance = v; });
     bindField("backstory", function(){ return state.backstory; }, function(v){ state.backstory = v; });
     bindField("ideal", function(){ return state.ideal; }, function(v){ state.ideal = v; });
+    bindField("howToPlay", function(){ return state.howToPlay; }, function(v){ state.howToPlay = v; });
+    bindField("keyPhrases", function(){ return state.keyPhrases; }, function(v){ state.keyPhrases = v; });
     bindField("sessionNotes", function(){ return state.sessionNotes; }, function(v){ state.sessionNotes = v; });
     bindField("armor", function(){ return state.armor; }, function(v){ state.armor = v; });
     bindField("shield", function(){ return state.shield; }, function(v){ state.shield = v; });

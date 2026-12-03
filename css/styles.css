@@ -568,3 +568,34 @@ body.lightbox-open{overflow:hidden;}
 .plan-opt .plan-take .btn-icon{width:11px;height:11px;}
 .plan-other-input{width:100%;min-width:0;background:rgba(255,255,255,0.06);border:1px solid var(--glass-border);border-radius:8px;color:var(--text-1);font-size:13px;padding:6px 8px;margin:3px 0;}
 .plan-other-input:focus{outline:none;border-color:var(--celestial);}
+
+/* ---------- At the Table page (table.html) ---------- */
+body.ref-page{padding-bottom:calc(32px + env(safe-area-inset-bottom));}
+.ref-header{position:relative;text-align:center;padding:calc(18px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 14px calc(16px + env(safe-area-inset-left));}
+.ref-back{position:absolute;top:calc(14px + env(safe-area-inset-top));left:calc(12px + env(safe-area-inset-left));display:inline-flex;align-items:center;gap:4px;padding:7px 12px 7px 8px;border-radius:var(--radius-pill);background:var(--glass-bg);border:1px solid var(--glass-border);color:var(--text-1);font-size:13px;font-weight:600;text-decoration:none;}
+.ref-back .btn-icon{width:16px;height:16px;}
+.ref-header .stamp{margin-top:44px;}
+.ref-header .char-name{margin-top:4px;}
+.ref-jump{display:flex;justify-content:center;gap:8px;margin-top:14px;flex-wrap:wrap;}
+.ref-jump a{padding:7px 14px;border-radius:var(--radius-pill);background:rgba(127,212,255,0.12);border:1px solid rgba(127,212,255,0.4);color:var(--celestial);font-size:13px;font-weight:600;text-decoration:none;}
+.ref-content .card{scroll-margin-top:calc(12px + env(safe-area-inset-top));}
+.ref-phrase{padding:12px 0;border-top:1px solid rgba(255,255,255,0.08);}
+.ref-phrase:first-child{border-top:none;padding-top:2px;}
+.ref-quote{margin:0;font-family:var(--font-display);font-size:20px;font-weight:700;line-height:1.3;color:var(--text-1);}
+.ref-when{margin-top:6px;font-size:14px;line-height:1.45;color:var(--text-2);}
+.ref-para{margin:0 0 12px;font-size:15.5px;line-height:1.55;}
+.ref-sub{margin:18px 0 8px;font-family:var(--font-display);font-size:14px;font-weight:700;letter-spacing:.4px;color:var(--gold);}
+.ref-list{margin:0 0 6px;padding-left:22px;}
+.ref-list li{margin:0 0 10px;font-size:15px;line-height:1.5;color:var(--text-2);}
+.ref-list li strong{color:var(--text-1);font-weight:600;}
+.ref-list li::marker{color:var(--gold);}
+.ref-empty{margin:0;color:var(--text-3);font-style:italic;}
+.ref-foot{text-align:center;font-size:12px;color:var(--text-3);margin:4px 0 0;}
+@media (min-width:768px){
+  .ref-content{max-width:720px;}
+}
+/* Story tab button that opens /howtoplay, after the Catchphrases card */
+.link-btn.ref-open{margin:0 0 16px;padding:12px;font-size:14px;break-inside:avoid;-webkit-column-break-inside:avoid;}
+.link-btn.ref-open span{flex:1;text-align:left;}
+.link-btn.ref-open .btn-icon{width:16px;height:16px;}
+@media (min-width:768px){ .link-btn.ref-open{margin-bottom:18px;} }

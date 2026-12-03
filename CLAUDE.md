@@ -7,6 +7,8 @@ Guidance for Claude Code sessions working in this repository.
 Mobile-first D&D 3.5 cleric character sheet. Plain static site, no build step:
 
 - `index.html` — markup for all tabs (Overview, Combat, Skills, Magic, Gear, Story)
+- `howtoplay/` — read-only page at `/howtoplay` (Catchphrases, How to Play) from the saved sheet, via `js/howtoplay.js`;
+  opened by the button after the Story tab's Catchphrases card. Asset paths start with `../`
 - `css/styles.css` — all styles ("liquid glass" dark theme, design tokens on `:root`)
 - `js/storage.js` → `js/data.js` → `js/feats.js` → `js/classes.js` → `js/app.js` — load in that order
   - `data.js` holds `DEFAULT_DATA` (the character's baseline stats, restored by "Restore original")

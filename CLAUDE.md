@@ -29,6 +29,9 @@ at the end of `styles.css`; check those widths too when adding or reordering car
 
 ## Workflow
 
+- Before building, show a short plan and wait for the owner's OK.
+- When the chat gets long or moves to a new topic, update `docs/NEXT-SESSION.md`, suggest a new session
+  and give a ready-to-paste starter prompt.
 - Every update gets its **own new branch** made from the latest `main`, named `claude/<topic>`
   (short, plain words, e.g. `claude/prestige-classes`). Commit, push and **open a pull request
   against `main`** without waiting to be asked. Follow-up changes to the same update go to the

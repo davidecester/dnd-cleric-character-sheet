@@ -1,5 +1,5 @@
 /* =========================================================
-   At the Table: quick-reference page (table.html)
+   How to Play page (howtoplay/index.html, served at /howtoplay)
    Read-only view of How to Play and Catchphrases. Reads the same
    saved sheet as index.html, so edits on the Story tab show up here.
    ========================================================= */

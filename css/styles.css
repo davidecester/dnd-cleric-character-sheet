@@ -594,7 +594,7 @@ body.ref-page{padding-bottom:calc(32px + env(safe-area-inset-bottom));}
 @media (min-width:768px){
   .ref-content{max-width:720px;}
 }
-/* Story tab button that opens /howtoplay (sits between cards, so it keeps to its column) */
+/* Story tab button that opens /howtoplay, after the Catchphrases card */
 .link-btn.ref-open{margin:0 0 16px;padding:12px;font-size:14px;break-inside:avoid;-webkit-column-break-inside:avoid;}
 .link-btn.ref-open span{flex:1;text-align:left;}
 .link-btn.ref-open .btn-icon{width:16px;height:16px;}

@@ -5,9 +5,7 @@ allowed books, table rulings); this file covers what was in progress and what's 
 
 ## Before starting the new chat
 
-1. **Merge the open PR** on `claude/adoring-darwin-nu784w` (Character Build, long-text view, SVG icons,
-   Story lightbox, feat plan, Law notice). A new session must start from an up-to-date `main`.
-2. **Allow the rules websites** for the cloud environment. In the session's title bar, open the
+1. **Allow the rules websites** for the cloud environment. In the session's title bar, open the
    environment menu → **Edit** → **Network access** → **Limited**, and add these under **Allowed domains**
    (keep "Allow package managers" ticked). Steps: https://code.claude.com/docs/en/cloud-environments#network-access
    - `www.d20srd.org`: official 3.5 SRD (class, domain, spell rules)
@@ -17,9 +15,12 @@ allowed books, table rulings); this file covers what was in progress and what's 
 
 ## Starter message for the new chat
 
-> Read `CLAUDE.md` and `docs/NEXT-SESSION.md`. The network now allows the rules sites. Start with the
-> domain data: Nature https://www.realmshelps.net/deities/domain/Nature_(Shaman) and Balance in the
-> Spell Compendium https://dtdnd.neocities.org/books/player/Spell%20Compendium.pdf (p. 271).
+> Read `CLAUDE.md` and `docs/NEXT-SESSION.md`, then follow "At the start of a session".
+
+## At the start of a session
+
+1. List the open PRs, each with a line on what it does. Don't merge: the owner decides.
+2. Sum up "Still to do" below, then wait for the owner to pick what's next.
 
 ## Still to do
 
@@ -39,7 +40,9 @@ allowed books, table rulings); this file covers what was in progress and what's 
    `js/classes.js` (BAB, saves, hit die, skill points, spellcasting advance via `casterOf`).
 5. **Feat plan, levels 9 to 18:** open. The owner wants a pool of suggestions at each feat level (in `featPlan` options):
    Extra Turning, Improved Toughness, Toughness, Improved Initiative, Endurance, Diehard, Martial Study. No feat is marked as suggested: the owner decides at each level.
-6. **Check on the owner's iPhone:** hp digits no longer cropped; icon/label centring with IBM Plex Mono.
+6. **Check on the owner's iPhone:** hp digits no longer cropped; icon/label centring with IBM Plex Mono; the `/howtoplay` page.
+7. **How to Play page: done.** `/howtoplay` shows Catchphrases and How to Play, read-only from the saved sheet;
+   opened by the button after the Story tab's Catchphrases card. Edits stay on the Story tab.
 
 ## Character facts (Caelian Vàel)
 

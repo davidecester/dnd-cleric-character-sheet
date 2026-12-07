@@ -30,7 +30,7 @@ allowed books, table rulings); this file covers what was in progress and what's 
    House rules: "Add domain" opens extra domain slots, and "New house-rule domain" lets the owner write their own
    (name, power, 9 spells, optional turning power; `state.customDomains`), picked like the others.
 2. **Turning trackers: done.** The Turn Undead card counts attempts used today (with Undo and New day),
-   has Divine Metamagic buttons once a "Divine Metamagic (…)" feat is in the feats list (cost 1 + slot increase,
+   has Divine Metamagic buttons once a "Divine Metamagic (…)" feat is in the feats list (cost = slot increase by house rule, `DIVINE_METAMAGIC_HOUSE_RULE`;
    from `levels` in `feats.js`), and shows Earth / Nature turning cards with their own uses when those domains are chosen.
 3. **Level-up button: done.** "Level up to N" in the Character Build opens a guided card: hit die (type or roll)
    → ability +1 at 4/8/12… → skill points (budget, max ranks, cross-class half ranks) → feat if due (from the
@@ -41,6 +41,11 @@ allowed books, table rulings); this file covers what was in progress and what's 
 5. **Feat plan, levels 9 to 18:** open. The owner wants a pool of suggestions at each feat level (in `featPlan` options):
    Extra Turning, Improved Toughness, Toughness, Improved Initiative, Endurance, Diehard, Martial Study. No feat is marked as suggested: the owner decides at each level.
 6. **Check on the owner's iPhone:** hp digits no longer cropped; icon/label centring with IBM Plex Mono; the `/howtoplay` page.
+8. **Combat buffs and touch spells: done.** Combat tab: Melee / Ranged touch (BAB + Str / Dex) in the Attacks card.
+   Magic tab: Combat Buffs card toggles Bless, Divine Favor, Shield of Faith, Aid, Bull's Strength, Bear's Endurance, Magic Vestment,
+   Prayer, Divine Power, Righteous Might (cleric 9), Stoneskin (Earth, cleric 11), Iron Body (Earth, cleric 15).
+   Balance lives there too, and on the Overview's Armor Class card with quick switches for Shield of Faith and Magic Vestment (`acQuick`). The card only switches buffs; values update where they are.
+   Same-type bonuses don't stack. Rules from the PHB; d20srd blocks automated reads, so check against the book if in doubt.
 7. **How to Play page: done.** `/howtoplay` shows Catchphrases and How to Play, read-only from the saved sheet;
    opened by the button after the Story tab's Catchphrases card. Edits stay on the Story tab.
 
@@ -53,7 +58,7 @@ allowed books, table rulings); this file covers what was in progress and what's 
 - Feats: Quicken Spell (1), Divine Metamagic (Quicken Spell) (3), Extra Turning (6). No Power Attack (dropped by
   the owner; `featPlanRev` 2 swaps it on old sheets). Levels 9 to 18 open, with the pool above
   (Improved Toughness: +1 hp per level, worked into max hp by `featHp`). Divine
-  Metamagic + Quicken costs 5 turn attempts: he has 9/day now (one quickened spell), 13 from level 9 (two).
+  Metamagic + Quicken costs 4 turn attempts by house rule (5 by the book): he has 9/day now (two quickened spells), 13 from level 9 (three).
 - Weapons: one-handed Morningstar works with a shield. Spear and longspear are two-handed
   (no shield except a buckler, −1 attack). Shortspear is one-handed.
 - Gear: +1 Longspear (two-handed), Morningstar, Full Plate, Heavy Steel Shield (+2 AC; armor check penalty −8 with the plate), Periapt of Wisdom +2, Cloak of Resistance +1,

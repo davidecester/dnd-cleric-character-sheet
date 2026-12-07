@@ -14,7 +14,8 @@ Mobile-first D&D 3.5 cleric character sheet. Plain static site, no build step:
   - `data.js` holds `DEFAULT_DATA` (the character's baseline stats, restored by "Restore original")
   - `feats.js` holds `FEAT_RULES`, short 3.5 feat summaries shown on the Skills and Combat tabs
   - `classes.js` holds `CLASSES`, the 3.5 class tables (BAB, saves, hit die, skill points, spells per day);
-    prestige classes go there in the same shape
+    prestige classes go there in the same shape; also `COMBAT_BUFFS`, the Combat tab's buff spells (typed bonuses
+    per caster level; `effMod`/`effBab`/`derivedStats()` in `app.js` add the active ones on top of the saved scores)
   - `app.js` handles rendering, 3.5e rules math and autosave to local storage
   - The Character Build (header "Edit & level up") holds class levels, ability base/racial/items/increases and hp rolls;
     `computeBuild()` derives level, abilities, BAB, saves, max hp, attacks and spells per day from them
@@ -49,6 +50,9 @@ at the end of `styles.css`; check those widths too when adding or reordering car
 - Table rulings that override the books:
   - Alignment domains are allowed whatever the cleric's alignment (Law is open to Caelian, Neutral Good).
     `IGNORE_DOMAIN_ALIGNMENT` in `classes.js`; don't block or warn on it.
+  - Divine Metamagic costs only the metamagic feat's level increase in turn attempts (Quicken Spell = 4), not
+    1 + the increase as in Complete Divine. `DIVINE_METAMAGIC_HOUSE_RULE` in `classes.js` (false = by the book);
+    the Turn Undead card shows it under a collapsed "House rule" tip.
   - Allowed domains, with granted powers and domain spells, are in `DOMAIN_OPTIONS` in `classes.js` (deity: Nature, Magic, Balance, Earth;
     ascension concept: Law, Good, Protection, Inquisition).
   - The Nature domain is the shaman domain from Oriental Adventures (realmshelps.net "Nature (Shaman)"),

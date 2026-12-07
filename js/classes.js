@@ -143,6 +143,10 @@ window.CaseFile = window.CaseFile || {};
       ] }
   ];
   var IGNORE_DOMAIN_ALIGNMENT = true;
+  // Table ruling: Divine Metamagic costs only the metamagic feat's slot increase in turn attempts
+  // (Quicken Spell = 4). Complete Divine says 1 + the increase (Quicken = 5): set false to go back.
+  var DIVINE_METAMAGIC_HOUSE_RULE = true;
+  function divineMetamagicCost(levels){ return DIVINE_METAMAGIC_HOUSE_RULE ? levels : 1 + levels; }
 
   // Base attack: good = level, medium = ¾ level, poor = ½ level.
   function classBab(prog, lvl){
@@ -161,9 +165,73 @@ window.CaseFile = window.CaseFile || {};
   function isFeatLevel(lvl){ return lvl === 1 || lvl % 3 === 0; }
   function isAbilityLevel(lvl){ return lvl % 4 === 0; }
 
+  // Combat buffs (Player's Handbook spells): the Combat tab's toggles. effects(cl) gives the
+  // bonuses at caster level cl as [target, bonus type, value]; bonuses of the same type don't
+  // stack (the highest counts), penalties always do. Targets: str/con/dex, attack, damage, ac,
+  // deflection, natural, armor (enhancement on armor), saves, skills, grapple.
+  // Also: babFull (BAB = character level), large (size Large), temp, dr, notes.
+  // acQuick: also a quick switch on the Overview's Armor Class card (acText = its short line).
+  var COMBAT_BUFFS = [
+    { key:"bless", name:"Bless", level:1, dur:function(cl){ return cl + " min"; },
+      effects:function(){ return { mods:[["attack","morale",1]], notes:["+1 morale on saves against fear (Bless)."] }; },
+      desc:function(){ return "+1 morale on attack rolls and on saves against fear. You and allies within 15 m."; } },
+    { key:"divineFavor", name:"Divine Favor", level:1, dur:function(){ return "1 min"; },
+      effects:function(cl){ var b = Math.max(1, Math.min(3, Math.floor(cl / 3))); return { mods:[["attack","luck",b],["damage","luck",b]] }; },
+      desc:function(cl){ var b = Math.max(1, Math.min(3, Math.floor(cl / 3))); return "+" + b + " luck on attack and weapon damage rolls (+1 per 3 caster levels, max +3)."; } },
+    { key:"shieldOfFaith", name:"Shield of Faith", level:1, acQuick:true, dur:function(cl){ return cl + " min"; },
+      acText:function(cl){ return "+" + Math.min(5, 2 + Math.floor(cl / 6)) + " deflection"; },
+      effects:function(cl){ return { mods:[["deflection","deflection",Math.min(5, 2 + Math.floor(cl / 6))]] }; },
+      desc:function(cl){ return "+" + Math.min(5, 2 + Math.floor(cl / 6)) + " deflection bonus to AC, touch AC too (+2, +1 per 6 caster levels)."; } },
+    { key:"aid", name:"Aid", level:2, dur:function(cl){ return cl + " min"; },
+      effects:function(cl){ return { mods:[["attack","morale",1]], temp:"1d8+" + Math.min(10, cl) + " (Aid)", notes:["+1 morale on saves against fear (Aid)."] }; },
+      desc:function(cl){ return "+1 morale on attack rolls and on saves against fear, and 1d8+" + Math.min(10, cl) + " temporary hp. Doesn't stack with Bless's attack bonus."; } },
+    { key:"bullsStrength", name:"Bull's Strength", level:2, dur:function(cl){ return cl + " min"; },
+      effects:function(){ return { mods:[["str","enhancement",4]] }; },
+      desc:function(){ return "+4 enhancement bonus to Strength. Doesn't stack with Divine Power or Iron Body."; } },
+    { key:"bearsEndurance", name:"Bear's Endurance", level:2, dur:function(cl){ return cl + " min"; },
+      effects:function(){ return { mods:[["con","enhancement",4]] }; },
+      desc:function(){ return "+4 enhancement bonus to Constitution: more hp and Fortitude. The hp go when it ends."; } },
+    { key:"magicVestment", name:"Magic Vestment", level:3, acQuick:true, dur:function(cl){ return cl + " h"; },
+      acText:function(cl){ return "+" + Math.max(1, Math.min(5, Math.floor(cl / 4))) + " armor"; },
+      effects:function(cl){ return { mods:[["armor","enhancement",Math.max(1, Math.min(5, Math.floor(cl / 4)))]] }; },
+      desc:function(cl){ return "Armor gains a +" + Math.max(1, Math.min(5, Math.floor(cl / 4))) + " enhancement bonus (+1 per 4 caster levels). Doesn't stack with the armor's own enhancement."; } },
+    { key:"prayer", name:"Prayer", level:3, dur:function(cl){ return cl + " rounds"; },
+      effects:function(){ return { mods:[["attack","luck",1],["damage","luck",1],["saves","luck",1],["skills","luck",1]], notes:["Prayer: foes within 12 m take −1 on attacks, damage, saves and skill checks."] }; },
+      desc:function(){ return "+1 luck on attack, weapon damage, saves and skill checks for you and allies; foes take −1. Doesn't stack with Divine Favor's luck."; } },
+    { key:"divinePower", name:"Divine Power", level:4, dur:function(cl){ return cl + " rounds"; },
+      effects:function(cl){ return { mods:[["str","enhancement",6]], babFull:true, temp:cl + " (Divine Power)" }; },
+      desc:function(cl){ return "Base attack becomes your character level (extra attacks when it reaches +6), +6 enhancement bonus to Strength, " + cl + " temporary hp."; } },
+    { key:"righteousMight", name:"Righteous Might", level:5, dur:function(cl){ return cl + " rounds"; },
+      effects:function(cl){
+        var dr = cl >= 15 ? 9 : cl >= 12 ? 6 : 3;
+        return { mods:[["str","size",4],["con","size",4],["natural","enhancement",2],["attack","size",-1],["ac","size",-1],["grapple","size",4]],
+          large:true, dr:"DR " + dr + "/evil (Righteous Might)",
+          notes:["Large: reach 3 m, 3 m × 3 m space; weapons grow with you (Large damage shown)."] };
+      },
+      desc:function(cl){
+        var dr = cl >= 15 ? 9 : cl >= 12 ? 6 : 3;
+        return "Grow to Large: +4 size bonus to Str and Con, +2 natural armor, −1 attack and AC, +4 grapple, reach 3 m, Large weapon damage, DR " + dr + "/evil (6 at caster level 12, 9 at 15).";
+      } },
+    { key:"stoneskin", name:"Stoneskin", level:6, domain:"Earth", dur:function(cl){ return (cl * 10) + " min or until used up"; },
+      effects:function(cl){ return { mods:[], dr:"DR 10/adamantine (Stoneskin: ends after stopping " + Math.min(150, cl * 10) + " damage)" }; },
+      desc:function(cl){ return "DR 10/adamantine. Ends once it has stopped " + Math.min(150, cl * 10) + " damage (10 per caster level, max 150). Earth domain 6th-level spell."; } },
+    { key:"ironBody", name:"Iron Body", level:8, domain:"Earth", dur:function(cl){ return cl + " min"; },
+      effects:function(){
+        return { mods:[["str","enhancement",6],["dex","penalty",-6]], dr:"DR 15/adamantine (Iron Body)",
+          notes:["Iron Body: speed halved, armor check penalty −8, half damage from acid and fire; immune to blindness, critical hits, ability damage, deafness, disease, drowning, electricity, poison and stunning."] };
+      },
+      desc:function(){ return "+6 enhancement bonus to Str, −6 Dex, DR 15/adamantine, speed halved, armor check penalty −8; immune to critical hits, poison, electricity and more. Earth domain 8th-level spell."; } }
+  ];
+  // Cleric level when a spell level first becomes castable (1st at 1, 2nd at 3 … 9th at 17).
+  function spellLevelFrom(sl){ return Math.max(1, sl * 2 - 1); }
+
+  window.CaseFile.COMBAT_BUFFS = COMBAT_BUFFS;
+  window.CaseFile.spellLevelFrom = spellLevelFrom;
   window.CaseFile.CLASSES = CLASSES;
   window.CaseFile.DOMAIN_OPTIONS = DOMAIN_OPTIONS;
   window.CaseFile.IGNORE_DOMAIN_ALIGNMENT = IGNORE_DOMAIN_ALIGNMENT;
+  window.CaseFile.DIVINE_METAMAGIC_HOUSE_RULE = DIVINE_METAMAGIC_HOUSE_RULE;
+  window.CaseFile.divineMetamagicCost = divineMetamagicCost;
   window.CaseFile.findDomain = function(name){
     return DOMAIN_OPTIONS.filter(function(d){ return d.name === name; })[0] || null;
   };

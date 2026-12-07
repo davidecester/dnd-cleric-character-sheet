@@ -194,6 +194,62 @@
   var ABILS = ["str","dex","con","int","wis","cha"];
   var ABIL_LABEL = { str:"STR", dex:"DEX", con:"CON", int:"INT", wis:"WIS", cha:"CHA" };
 
+  // ---------------- Combat buffs (Combat tab toggles) ----------------
+  // The saved scores stay the base ones; the eff* helpers add the active buffs on top.
+  function casterLevel(){
+    return buildClasses().filter(function(c){ return CF.CLASSES[c.name].caster; })
+      .reduce(function(sum, c){ return sum + num(c.level); }, 0) || num(state.level);
+  }
+  function buffReady(b){
+    return casterLevel() >= CF.spellLevelFrom(b.level) && (!b.domain || hasDomain(b.domain));
+  }
+  function buffOn(b){ return !!(state.buffs && state.buffs.on && state.buffs.on[b.key]) && buffReady(b); }
+  function activeBuffs(){ return (CF.COMBAT_BUFFS || []).filter(buffOn); }
+  // Totals of the active buffs: same-type bonuses don't stack (highest wins), penalties add up.
+  function buffTotals(){
+    var cl = casterLevel(), byTarget = {}, out = { babFull:false, large:false, temp:[], dr:[], notes:[], names:[] };
+    activeBuffs().forEach(function(b){
+      var fx = b.effects(cl);
+      out.names.push(b.name);
+      (fx.mods || []).forEach(function(m){
+        var t = byTarget[m[0]] = byTarget[m[0]] || { typed:{}, pen:0 };
+        if (m[2] < 0) t.pen += m[2];
+        else t.typed[m[1]] = Math.max(t.typed[m[1]] || 0, m[2]);
+      });
+      if (fx.babFull) out.babFull = true;
+      if (fx.large) out.large = true;
+      if (fx.temp) out.temp.push(fx.temp);
+      if (fx.dr) out.dr.push(fx.dr);
+      (fx.notes || []).forEach(function(n){ out.notes.push(n); });
+    });
+    out.sum = function(target){
+      var t = byTarget[target];
+      if (!t) return 0;
+      return Object.keys(t.typed).reduce(function(s, k){ return s + t.typed[k]; }, 0) + t.pen;
+    };
+    out.any = out.names.length > 0;
+    return out;
+  }
+  function effAbility(key){
+    var base = num(state.abilities[key]), add = ABILS.indexOf(key) !== -1 ? buffTotals().sum(key) : 0;
+    return add ? Math.max(1, base + add) : base;
+  }
+  function effMod(key){ return Math.floor((effAbility(key) - 10) / 2); }
+  function effBab(){ return buffTotals().babFull ? Math.max(num(state.bab), num(state.level)) : num(state.bab); }
+  // Attack bonuses for a base value: one per 5 points of base attack (+12/+7/+2).
+  function iteratives(total, bab){
+    var n = Math.min(4, 1 + Math.floor(Math.max(0, bab - 1) / 5)), out = [];
+    for (var i = 0; i < n; i++) out.push(signed(total - 5 * i));
+    return out.join("/");
+  }
+  // Weapon damage one size up (Medium → Large), for Righteous Might.
+  var LARGE_DICE = { "1d2":"1d3", "1d3":"1d4", "1d4":"1d6", "1d6":"1d8", "1d8":"2d6", "1d10":"2d8", "1d12":"3d6",
+    "2d4":"2d6", "2d6":"3d6", "2d8":"3d8", "2d10":"4d8" };
+  function sizedDice(dice){
+    var d = String(dice).trim().toLowerCase();
+    return buffTotals().large && LARGE_DICE[d] ? LARGE_DICE[d] : String(dice).trim();
+  }
+
   function buildClasses(){
     return (state.classes || []).filter(function(c){ return CF.CLASSES[c.name] && num(c.level) > 0; });
   }
@@ -212,8 +268,9 @@
   function showBab(){
     var e = document.getElementById("bab");
     if (!e) return;
-    e.value = state.bab;
-    e.style.width = Math.max(1, String(state.bab).length) + "ch";
+    e.value = effBab();
+    e.parentNode.parentNode.classList.toggle("buffed", effBab() !== num(state.bab));
+    e.style.width = Math.max(1, String(effBab()).length) + "ch";
   }
 
   function featCount(name){
@@ -243,7 +300,7 @@
     });
     state.hpRolls = state.hpRolls || [];
     while (state.hpRolls.length < lvl) state.hpRolls.push("");
-    var con = abilityMod("con"), max = featHp(lvl);
+    var con = effMod("con"), max = featHp(lvl);
     for (var i = 0; i < lvl; i++) max += Math.max(1, num(state.hpRolls[i]) + con);
     if (adjustCurrent) state.hp.current = num(state.hp.current) + (max - num(state.hp.max));
     state.hp.max = max;
@@ -255,11 +312,11 @@
   // Two-handed weapons (see notes) add 1½ × Str to damage.
   function computeAttack(a){
     if (!String(a.dice || "").trim()) return;
-    var str = abilityMod("str"), enh = num(a.enh);
+    var str = effMod("str"), enh = num(a.enh), bt = buffTotals(), bab = effBab();
     var strDmg = isTwoHanded(a) && str > 0 ? Math.floor(str * 1.5) : str;
-    a.bonus = signed(num(state.bab) + str + enh + num(a.atkMisc));
-    var dmg = strDmg + enh + num(a.dmgMisc);
-    a.damage = String(a.dice).trim() + (dmg ? signed(dmg) : "");
+    a.bonus = iteratives(bab + str + enh + num(a.atkMisc) + bt.sum("attack"), bab);
+    var dmg = strDmg + enh + num(a.dmgMisc) + bt.sum("damage");
+    a.damage = sizedDice(a.dice) + (dmg ? signed(dmg) : "");
   }
 
   // Spells per day = class table + bonus spells from the casting ability + 1 domain slot (1st level up).
@@ -573,44 +630,211 @@
   }
 
   // ---------------- Derived / computed stats ----------------
-  function recomputeDerived(){
-    var dex = abilityMod("dex"), con = abilityMod("con"), wis = abilityMod("wis"), str = abilityMod("str");
-
-    var ac = state.ac;
-    var acDex = num(ac.dex);
-    var acTotal = 10 + num(ac.armor) + num(ac.shield) + acDex + num(ac.size) + num(ac.natural) + num(ac.deflection) + num(ac.misc);
-    var acTouch = 10 + acDex + num(ac.size) + num(ac.deflection) + num(ac.misc);
+  // Numbers worked out from the sheet plus the active combat buffs (Balance domain on AC too).
+  function derivedStats(){
+    var bt = buffTotals();
+    var dex = effMod("dex"), con = effMod("con"), wis = effMod("wis"), str = effMod("str");
+    var dexPen = Math.min(0, dex - abilityMod("dex")); // Iron Body's Dex penalty reaches AC through the armor's cap
+    var ac = state.ac, acDex = num(ac.dex) + dexPen;
+    var defl = Math.max(num(ac.deflection), bt.sum("deflection"));
+    var size = num(ac.size) + bt.sum("ac");
+    var acTotal = 10 + num(ac.armor) + bt.sum("armor") + num(ac.shield) + acDex + size + num(ac.natural) + bt.sum("natural") + defl + num(ac.misc);
+    var acTouch = 10 + acDex + size + defl + num(ac.misc);
     var acFF = acDex > 0 ? acTotal - acDex : acTotal;
     var balBonus = (hasDomain("Balance") && state.balance && state.balance.active) ? Math.max(0, wis) : 0;
-    acTotal += balBonus; acTouch += balBonus; acFF += balBonus;
-    ["out-ac-total","out-ac-touch","out-ac-ff"].forEach(function(id){
-      document.getElementById(id).parentNode.classList.toggle("buffed", balBonus > 0);
-    });
-    document.getElementById("out-ac-total").textContent = acTotal;
-    document.getElementById("out-ac-touch").textContent = acTouch;
-    document.getElementById("out-ac-ff").textContent = acFF;
+    var bab = effBab(), atk = bt.sum("attack"), saves = bt.sum("saves");
+    return {
+      bt: bt, dex: dex, con: con, wis: wis, str: str, bab: bab,
+      acTotal: acTotal + balBonus, acTouch: acTouch + balBonus, acFF: acFF + balBonus,
+      acBuffed: balBonus > 0 || bt.sum("armor") || bt.sum("natural") || bt.sum("ac") || dexPen || defl !== num(ac.deflection),
+      fort: num(state.saves.fort.base) + con + num(state.saves.fort.magic) + num(state.saves.fort.misc) + num(state.saves.fort.temp) + saves,
+      ref:  num(state.saves.ref.base)  + dex + num(state.saves.ref.magic)  + num(state.saves.ref.misc)  + num(state.saves.ref.temp) + saves,
+      will: num(state.saves.will.base) + wis + num(state.saves.will.magic) + num(state.saves.will.misc) + num(state.saves.will.temp) + saves,
+      saveBuff: { fort: !!saves || con !== abilityMod("con"), ref: !!saves || dex !== abilityMod("dex"), will: !!saves },
+      grapple: bab + str + num(state.grapple.size) + bt.sum("grapple") + num(state.grapple.misc),
+      grappleBuffed: bab !== num(state.bab) || str !== abilityMod("str") || !!bt.sum("grapple"),
+      init: dex + num(state.initiative.misc),
+      // Touch spells: melee = BAB + Str, ranged (rays) = BAB + Dex, plus attack bonuses and size.
+      touchMelee: bab + str + atk, touchRanged: bab + dex + atk,
+      touchBuffed: bab !== num(state.bab) || !!atk || str !== abilityMod("str") || dex !== abilityMod("dex")
+    };
+  }
+  function setOut(id, text, buffed){
+    var e = document.getElementById(id);
+    if (!e) return;
+    e.textContent = text;
+    e.parentNode.classList.toggle("buffed", !!buffed);
+  }
+  function recomputeDerived(){
+    var d = derivedStats();
+    setOut("out-ac-total", d.acTotal, d.acBuffed);
+    setOut("out-ac-touch", d.acTouch, d.acBuffed);
+    setOut("out-ac-ff", d.acFF, d.acBuffed);
 
-    document.getElementById("auto-save-fort").textContent = signed(con);
-    document.getElementById("auto-save-ref").textContent = signed(dex);
-    document.getElementById("auto-save-will").textContent = signed(wis);
-
-    var fort = num(state.saves.fort.base) + con + num(state.saves.fort.magic) + num(state.saves.fort.misc) + num(state.saves.fort.temp);
-    var ref  = num(state.saves.ref.base)  + dex + num(state.saves.ref.magic)  + num(state.saves.ref.misc)  + num(state.saves.ref.temp);
-    var will = num(state.saves.will.base) + wis + num(state.saves.will.magic) + num(state.saves.will.misc) + num(state.saves.will.temp);
-    document.getElementById("out-save-fort").textContent = signed(fort);
-    document.getElementById("out-save-ref").textContent = signed(ref);
-    document.getElementById("out-save-will").textContent = signed(will);
-
-    var grapple = num(state.bab) + str + num(state.grapple.size) + num(state.grapple.misc);
-    document.getElementById("out-grapple").textContent = signed(grapple);
-
-    var init = dex + num(state.initiative.misc);
-    document.getElementById("out-init").textContent = signed(init);
+    document.getElementById("auto-save-fort").textContent = signed(d.con);
+    document.getElementById("auto-save-ref").textContent = signed(d.dex);
+    document.getElementById("auto-save-will").textContent = signed(d.wis);
+    setOut("out-save-fort", signed(d.fort), d.saveBuff.fort);
+    setOut("out-save-ref", signed(d.ref), d.saveBuff.ref);
+    setOut("out-save-will", signed(d.will), d.saveBuff.will);
+    setOut("out-grapple", signed(d.grapple), d.grappleBuffed);
+    setOut("out-init", signed(d.init), d.dex !== abilityMod("dex"));
+    setOut("out-touch-melee", iteratives(d.touchMelee, d.bab), d.touchBuffed);
+    setOut("out-touch-ranged", iteratives(d.touchRanged, d.bab), d.touchBuffed);
+    showBab();
+    renderBuffSummary(d);
 
     updateSkillTotals();
     updateTurnUndead();
     updateBalanceUI();
     renderFeatsView();
+  }
+
+  // ---------------- Combat buffs card ----------------
+  // One toggle per spell; on means it's running. Spells not castable yet show the cleric level
+  // they arrive at (and their numbers at that level).
+  // One switch for a buff spell. Compact (Armor Class card): a short AC line instead of the rules text.
+  function buffToggle(b, compact){
+    var cl = casterLevel(), ready = buffReady(b), on = buffOn(b), from = CF.spellLevelFrom(b.level), at = ready ? cl : Math.max(cl, from);
+    var btn = el("button", "power-block buff-toggle" + (on ? " active" : "") + (ready ? "" : " locked") + (compact ? " compact" : ""));
+    btn.type = "button";
+    btn.setAttribute("role", "switch");
+    btn.setAttribute("aria-checked", String(on));
+    btn.disabled = !ready;
+    var head = el("div", "power-head"), txt = el("div");
+    txt.appendChild(el("div", "power-title", b.name));
+    var ord = b.level + (["th","st","nd","rd"][b.level] || "th");
+    txt.appendChild(el("div", "buff-meta", compact && b.acText ? b.acText(at) + " · " + b.dur(at)
+      : ord + "-level" + (b.domain ? " " + b.domain + " domain" : "") + " spell · " + b.dur(at)));
+    head.appendChild(txt);
+    var badge;
+    if (ready) badge = on ? "On" : "Off";
+    else if (b.domain && !hasDomain(b.domain)) badge = b.domain + " domain";
+    else badge = "From cleric " + from;
+    head.appendChild(el("div", "power-uses", badge));
+    btn.appendChild(head);
+    if (!compact) btn.appendChild(el("div", "power-desc", (ready ? "" : "At caster level " + at + ": ") + b.desc(at)));
+    btn.addEventListener("click", function(){
+      state.buffs = state.buffs || { on:{} };
+      state.buffs.on = state.buffs.on || {};
+      if (state.buffs.on[b.key]) delete state.buffs.on[b.key]; else state.buffs.on[b.key] = true;
+      rebuild();
+    });
+    return btn;
+  }
+  // Balance domain power (1/day, Wis bonus to AC for 1 round per cleric level): its switch and,
+  // while on, a −1 round button. Shown on the Combat Buffs card and the Armor Class card.
+  function balanceNodes(compact){
+    if (!hasDomain("Balance")) return [];
+    var b = state.balance || {}, bonus = Math.max(0, abilityMod("wis")), lvl = Math.max(1, num(state.level));
+    var btn = el("button", "power-block buff-toggle" + (b.active ? " active" : "") + (compact ? " compact" : ""));
+    btn.type = "button";
+    btn.setAttribute("role", "switch");
+    btn.setAttribute("aria-checked", String(!!b.active));
+    btn.disabled = !b.active && !!b.used;
+    var head = el("div", "power-head"), txt = el("div");
+    txt.appendChild(el("div", "power-title", compact ? "Balance" : "Balance (domain power)"));
+    txt.appendChild(el("div", "buff-meta", (compact ? "+" + bonus + " AC (Wis) · " : "1/day · free action · ") + lvl + " rounds"));
+    head.appendChild(txt);
+    head.appendChild(el("div", "power-uses", b.active ? "On · " + b.rounds + (b.rounds === 1 ? " round" : " rounds") : b.used ? "Used today" : "Off"));
+    btn.appendChild(head);
+    if (!compact) btn.appendChild(el("div", "power-desc", "+" + bonus + " to AC (your Wis bonus), touch and flat-footed AC too."));
+    btn.addEventListener("click", function(){
+      if (state.balance.active) { state.balance.active = false; state.balance.rounds = 0; }
+      else if (!state.balance.used) state.balance = { active:true, rounds:lvl, used:1 };
+      else return;
+      recomputeDerived(); scheduleSave();
+    });
+    var out = [btn];
+    if (b.active) {
+      var acts = el("div", "power-actions buff-balance-actions");
+      var tick = el("button", "power-btn", "−1 round");
+      tick.type = "button";
+      tick.addEventListener("click", function(){
+        state.balance.rounds -= 1;
+        if (state.balance.rounds <= 0) { state.balance.active = false; state.balance.rounds = 0; }
+        recomputeDerived(); scheduleSave();
+      });
+      acts.appendChild(tick);
+      out.push(acts);
+    }
+    return out;
+  }
+  // Combat Buffs card (Magic tab) with progressive disclosure: the buffs that are on stay in view;
+  // the rest (off, then not yet castable) sit behind "View more". The Armor Class card gets quick
+  // switches for Balance and the AC spells (acQuick in COMBAT_BUFFS).
+  var buffsExpanded = false;
+  function renderBuffs(){
+    var all = CF.COMBAT_BUFFS || [];
+    var acBox = document.getElementById("acBuffs");
+    if (acBox) {
+      acBox.innerHTML = "";
+      balanceNodes(true).forEach(function(n){ acBox.appendChild(n); });
+      all.filter(function(b){ return b.acQuick; }).forEach(function(b){ acBox.appendChild(buffToggle(b, true)); });
+    }
+    var bal = document.getElementById("buffBalance");
+    if (bal) { bal.innerHTML = ""; balanceNodes(false).forEach(function(n){ bal.appendChild(n); }); }
+    var box = document.getElementById("buffList");
+    if (!box) return;
+    box.innerHTML = "";
+    var onList = all.filter(buffOn);
+    var rest = all.filter(function(b){ return !buffOn(b) && buffReady(b); })
+      .concat(all.filter(function(b){ return !buffReady(b); }));
+    var more = el("div", "buff-more");
+    more.id = "buffMore";
+    more.hidden = !buffsExpanded;
+    onList.forEach(function(b){ box.appendChild(buffToggle(b)); });
+    rest.forEach(function(b){ more.appendChild(buffToggle(b)); });
+    if (rest.length) {
+      var ready = rest.filter(buffReady).length, label = buffsExpanded ? "View less" :
+        "View more · " + ready + " ready" + (rest.length > ready ? ", " + (rest.length - ready) + " later" : "");
+      var tog = el("button", "buff-more-btn");
+      tog.type = "button";
+      tog.setAttribute("aria-expanded", String(buffsExpanded));
+      tog.setAttribute("aria-controls", "buffMore");
+      tog.innerHTML = '<svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="' +
+        (buffsExpanded ? "M4 10l4-4 4 4" : "M4 6l4 4 4-4") + '"/></svg>';
+      tog.appendChild(el("span", "", label));
+      tog.addEventListener("click", function(){ buffsExpanded = !buffsExpanded; renderBuffs(); });
+      box.appendChild(tog);
+      box.appendChild(more);
+    }
+    var end = document.getElementById("buffEndAll");
+    if (end) end.disabled = !activeBuffs().length && !(state.balance && state.balance.active);
+  }
+  // What the active buffs add up to, so the numbers on other tabs are visible from here.
+  function renderBuffSummary(d){
+    var box = document.getElementById("buffSummary");
+    if (!box) return;
+    box.innerHTML = "";
+    var bt = d.bt, names = bt.names.slice();
+    if (hasDomain("Balance") && state.balance && state.balance.active) names.unshift("Balance (+" + Math.max(0, d.wis) + " AC)");
+    box.hidden = !names.length;
+    if (!names.length) return;
+    box.appendChild(el("div", "buff-active", "Active: " + names.join(", ")));
+    var lines = [];
+    if (bt.temp.length) lines.push("Temporary hp: " + bt.temp.join(", ") + ". Lose these first.");
+    if (bt.dr.length) lines.push(bt.dr.join(" · ") + (bt.dr.length > 1 ? ". DR doesn't stack: use the best one against each hit." : "."));
+    bt.notes.forEach(function(n){ lines.push(n); });
+    if (!lines.length) return;
+    var ul = el("ul", "buff-notes");
+    lines.forEach(function(t){ ul.appendChild(el("li", "", t)); });
+    box.appendChild(ul);
+  }
+  function bindBuffs(){
+    var end = document.getElementById("buffEndAll");
+    if (!end) return;
+    document.getElementById("buffNewDay").addEventListener("click", function(){
+      state.buffs = { on:{} };
+      state.balance = { active:false, rounds:0, used:0 };
+      rebuild();
+    });
+    end.addEventListener("click", function(){
+      state.buffs = { on:{} };
+      if (state.balance) { state.balance.active = false; state.balance.rounds = 0; }
+      rebuild();
+    });
+    renderBuffs();
   }
 
   // ---------------- Turn undead ----------------
@@ -637,7 +861,7 @@
     renderDomainTurning();
   }
 
-  // Turn attempts used today: a log of uses, each costing 1 (turn undead) or 1 + the metamagic
+  // Turn attempts used today: a log of uses, each costing 1 (turn undead) or (house rule) the metamagic
   // feat's slot increase (Divine Metamagic, Complete Divine). Undo takes back the last one.
   function turnLog(){
     state.turning = state.turning || { log:[] };
@@ -664,7 +888,7 @@
       }
     });
     return names.filter(function(n, i){ return names.indexOf(n) === i; }).map(function(n){
-      return { name:n, cost:1 + CF.FEAT_RULES[n].levels };
+      return { name:n, cost:CF.divineMetamagicCost(CF.FEAT_RULES[n].levels) };
     });
   }
   function updateTurnTracker(){
@@ -692,7 +916,9 @@
       if (o.cost > max) short.push(o.name + " needs " + o.cost);
     });
     note.hidden = !opts.length;
-    note.textContent = opts.length ? "Divine Metamagic: spend 1 + the feat's level cost in turn attempts, cast in the normal slot." +
+    var rule = document.getElementById("dmmHouseRule");
+    if (rule) rule.hidden = !opts.length || !CF.DIVINE_METAMAGIC_HOUSE_RULE;
+    note.textContent = opts.length ? "Divine Metamagic: spend " + (CF.DIVINE_METAMAGIC_HOUSE_RULE ? "the feat's level cost" : "1 + the feat's level cost") + " in turn attempts, cast in the normal slot." +
       (short.length ? " " + short.join(", ") + " — more than your " + max + " per day." : "") : "";
   }
   function spendTurn(what, cost){
@@ -944,44 +1170,8 @@
   }
 
   // ---------------- Balance domain power ----------------
-  function updateBalanceUI(){
-    var b = state.balance, lvl = num(state.level), bonus = Math.max(0, abilityMod("wis"));
-    var block = document.getElementById("balanceBlock");
-    if (!block) return;
-    block.hidden = !hasDomain("Balance");
-    block.classList.toggle("active", !!b.active);
-    document.getElementById("balanceUses").textContent = (b.used ? 0 : 1) + "/1 today";
-    var status;
-    if (b.active) status = "Active · +" + bonus + " AC · " + b.rounds + (b.rounds === 1 ? " round" : " rounds") + " left";
-    else if (b.used) status = "Used today";
-    else status = "Ready · +" + bonus + " AC for " + lvl + " rounds";
-    document.getElementById("balanceStatus").textContent = status;
-    document.getElementById("balanceActivate").disabled = !!b.active || !!b.used;
-    document.getElementById("balanceTick").disabled = !b.active;
-    document.getElementById("balanceEnd").disabled = !b.active;
-  }
-
-  function bindBalance(){
-    document.getElementById("balanceActivate").addEventListener("click", function(){
-      if (state.balance.active || state.balance.used) return;
-      state.balance = { active:true, rounds:Math.max(1, num(state.level)), used:1 };
-      recomputeDerived(); scheduleSave();
-    });
-    document.getElementById("balanceTick").addEventListener("click", function(){
-      if (!state.balance.active) return;
-      state.balance.rounds -= 1;
-      if (state.balance.rounds <= 0) { state.balance.active = false; state.balance.rounds = 0; }
-      recomputeDerived(); scheduleSave();
-    });
-    document.getElementById("balanceEnd").addEventListener("click", function(){
-      state.balance.active = false; state.balance.rounds = 0;
-      recomputeDerived(); scheduleSave();
-    });
-    document.getElementById("balanceReset").addEventListener("click", function(){
-      state.balance = { active:false, rounds:0, used:0 };
-      recomputeDerived(); scheduleSave();
-    });
-  }
+  // Its switches are built by balanceNodes() with the other buffs.
+  function updateBalanceUI(){ renderBuffs(); }
 
   // ---------------- Skills ----------------
   var ABILS = ["str","dex","con","int","wis","cha"];
@@ -1039,7 +1229,7 @@
   function skillTotal(s){
     var ranks = num(s.ranks);
     var acp = Math.min(0, num(state.skillAcp)) * num(s.acp);
-    return Math.floor(ranks) + abilityMod(s.ability) + num(s.racial) + synergyBonus(s) + num(s.misc) + acp;
+    return Math.floor(ranks) + effMod(s.ability) + num(s.racial) + synergyBonus(s) + num(s.misc) + acp + buffTotals().sum("skills");
   }
   function updateSkillTotals(){
     var list = document.getElementById("skillsList");
@@ -1055,7 +1245,7 @@
       out.classList.toggle("na", locked);
       out.title = locked ? "Trained only: needs at least 1 rank to use" : "";
       var ab = row.querySelector(".ab-mod");
-      if (ab) ab.textContent = (ab.classList.contains("ab-mod-only") ? "" : s.ability.toUpperCase() + " ") + signed(abilityMod(s.ability));
+      if (ab) ab.textContent = (ab.classList.contains("ab-mod-only") ? "" : s.ability.toUpperCase() + " ") + signed(effMod(s.ability));
       row.querySelector(".rk").classList.toggle("over", num(s.ranks) > (s.cls ? maxC : maxX));
       var info = row.querySelector(".skill-info");
       if (info) {
@@ -1239,11 +1429,13 @@
       cell.className = "ability-cell";
       var lbl = document.createElement("label"); lbl.textContent = label;
       var input = document.createElement("input");
-      input.type = "number"; input.value = state.abilities[key];
+      var score = effAbility(key);
+      cell.classList.toggle("buffed", score !== num(state.abilities[key]));
+      input.type = "number"; input.value = score;
       input.readOnly = true; input.tabIndex = -1;
       input.title = "Set under Edit & level up → Character Build";
       var mod = document.createElement("div");
-      mod.className = "ability-mod"; mod.textContent = signed(Math.floor((state.abilities[key]-10)/2));
+      mod.className = "ability-mod"; mod.textContent = signed(Math.floor((score - 10) / 2));
       cell.appendChild(lbl); cell.appendChild(input); cell.appendChild(mod);
       grid.appendChild(cell);
     });
@@ -1377,17 +1569,17 @@
   // Extra line computed from the current sheet, for feats whose numbers depend on it.
   function featLiveNote(name, title){
     if (name === "Power Attack") {
-      var bab = Math.max(0, num(state.bab));
+      var bab = Math.max(0, effBab());
       return "Now: up to −" + bab + " attack → +" + bab + " dmg (+" + (bab * 2) + " two-handed).";
     }
     if (name === "Divine Metamagic" || name === "Divine Might" || name === "Divine Vigor") {
       var et = featCount("Extra Turning");
       var line = "Turn attempts/day: " + turnAttempts() + " (3 + Cha " + signed(abilityMod("cha")) + (et ? " + " + 4 * et + " Extra Turning" : "") + ").";
-      // Divine Metamagic (X): costs 1 + X's slot increase in turn attempts.
+      // Divine Metamagic (X): costs X's slot increase in turn attempts (+1 by the book; see classes.js).
       var m = name === "Divine Metamagic" && String(title || "").match(/\(([^)]+)\)/);
       var mm = m ? CF.findFeat(m[1]) : null;
       var up = mm ? String(mm.rules.summary).match(/slot \+(\d+)/) : null;
-      if (up) line += " " + mm.name + " costs " + (1 + Number(up[1])) + " attempts.";
+      if (up) line += " " + mm.name + " costs " + CF.divineMetamagicCost(Number(up[1])) + " attempts.";
       return line;
     }
     return "";
@@ -1447,7 +1639,7 @@
   }
 
   // ---------------- Combat tab: feats that change attacks ----------------
-  function paAmount(){ return Math.max(0, Math.min(num(state.powerAttack), Math.max(0, num(state.bab)))); }
+  function paAmount(){ return Math.max(0, Math.min(num(state.powerAttack), Math.max(0, effBab()))); }
 
   // "+8" → 8, "1d8+7" → { dice:"1d8", mod:7 }; null when the text isn't in that shape.
   function parseBonus(txt){ var m = String(txt || "").trim().match(/^([+-]?\d+)/); return m ? Number(m[1]) : null; }
@@ -1480,7 +1672,7 @@
     document.getElementById("paSummary").textContent = CF.FEAT_RULES["Power Attack"].summary;
     document.getElementById("paValue").textContent = n ? "−" + n : "Off";
     document.getElementById("paMinus").disabled = n <= 0;
-    document.getElementById("paPlus").disabled = n >= Math.max(0, num(state.bab));
+    document.getElementById("paPlus").disabled = n >= Math.max(0, effBab());
     var out = document.getElementById("paAttacks");
     out.innerHTML = "";
     state.attacks.forEach(function(a){
@@ -1504,7 +1696,7 @@
 
   function bindPowerAttack(){
     function step(d){
-      state.powerAttack = Math.max(0, Math.min(paAmount() + d, Math.max(0, num(state.bab))));
+      state.powerAttack = Math.max(0, Math.min(paAmount() + d, Math.max(0, effBab())));
       renderPowerAttack(); scheduleSave();
     }
     document.getElementById("paMinus").addEventListener("click", function(){ step(-1); });
@@ -1538,6 +1730,7 @@
     document.getElementById("hp-current").value = state.hp.current;
     updateHpBar();
     renderAttacksView();
+    renderCombatFeats();
     renderSpellLevels();
     renderDomains();
     renderHeaderView();
@@ -2541,8 +2734,8 @@
     safe(bindTabs, "bindTabs");
     safe(bindLongTexts, "bindLongTexts");
     safe(renderBuild, "renderBuild");
-    safe(bindBalance, "bindBalance");
     safe(bindTurning, "bindTurning");
+    safe(bindBuffs, "bindBuffs");
     safe(bindLevelUp, "bindLevelUp");
     safe(bindSkills, "bindSkills");
     safe(recomputeDerived, "recomputeDerived");

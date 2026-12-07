@@ -78,6 +78,7 @@ window.CaseFile = window.CaseFile || {};
     grapple: { size:0, misc:0 },
     speed: 6,
     balance: { active:false, rounds:0, used:0 },
+    buffs: { on:{} },
     skillAcp: -8,
     skills: [
       { name:"Appraise", ability:"int", untrained:true, acp:0, cls:false, ranks:0, misc:0, editable:false },

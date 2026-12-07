@@ -73,7 +73,7 @@
         <div class="build-sec">
           <div class="bd-title">Domains</div>
           <div class="build-incs" id="buildDomains"></div>
-          <div class="hint">Two domains by the book; add more if a house rule allows. Write your own under House-rule domains, then pick it above. Changing them updates the Domains card, the domain slot (Magic tab), the Balance power on Armor Class and the Earth / Nature turning cards.</div>
+          <div class="hint">Two domains by the book; add more if a house rule allows. Write your own under House-rule domains, then pick it above. Changing them updates the Domains card, the domain slot (Magic tab), the Balance power (Combat Buffs) and the Earth / Nature turning cards.</div>
           <div class="bd-title" style="margin-top:12px">House-rule domains</div>
           <div id="buildCustomDomains"></div>
         </div>
@@ -139,22 +139,7 @@
           <div class="stat-box"><label>Touch</label><div class="computed-value" id="out-ac-touch">10</div></div>
           <div class="stat-box"><label>Flat-Foot</label><div class="computed-value" id="out-ac-ff">18</div></div>
         </div>
-        <div class="power-block" id="balanceBlock">
-          <div class="power-head">
-            <div>
-              <div class="power-title">Balance Domain · Granted Power</div>
-              <div class="power-desc">1/day, free action: add Wis bonus to AC for 1 round per cleric level.</div>
-            </div>
-            <div class="power-uses" id="balanceUses">1/1</div>
-          </div>
-          <div class="power-status" id="balanceStatus">Ready</div>
-          <div class="power-actions">
-            <button class="power-btn primary" id="balanceActivate">Activate</button>
-            <button class="power-btn" id="balanceTick">−1 round</button>
-            <button class="power-btn" id="balanceEnd">End</button>
-            <button class="power-btn ghost" id="balanceReset">New day</button>
-          </div>
-        </div>
+        <div class="ac-buffs" id="acBuffs"></div>
         <details class="breakdown">
           <summary>Edit breakdown</summary>
           <div class="breakdown-body">
@@ -270,6 +255,14 @@
           <div class="hint">Attack and damage are worked out from BAB, Str and the enhancement bonus. Write "Two-handed" in the notes for 1½ × Str damage.</div>
           <div id="attacksList"></div>
           <button class="add-row-btn" id="addAttack"><span>Add attack</span></button>
+        </div>
+        <div class="touch-block">
+          <div class="resist-title">Touch spells</div>
+          <div class="stat-row">
+            <div class="stat-box"><label>Melee touch</label><div class="computed-value" id="out-touch-melee">+9</div></div>
+            <div class="stat-box"><label>Ranged touch</label><div class="computed-value" id="out-touch-ranged">+5</div></div>
+          </div>
+          <div class="hint">Melee touch (inflict and cure spells on undead) = BAB + Str. Ranged touch (rays) = BAB + Dex. Both add attack bonuses from buffs and size, and hit the target's touch AC.</div>
         </div>
       </div>
 
@@ -393,11 +386,29 @@
           </div>
           <div class="power-actions dm-actions" id="turnMetamagic"></div>
           <div class="power-desc" id="turnMetaNote" hidden></div>
+          <details class="house-rule" id="dmmHouseRule" hidden>
+            <summary>House rule</summary>
+            <p>Complete Divine: turn attempts = 1 + the feat's level adjustment (Quicken = 5).<br>House rule: just the level adjustment (Quicken = 4).</p>
+          </details>
         </div>
         <div id="domainTurnList"></div>
         <div class="power-actions turn-reset">
           <button class="power-btn ghost" id="turnReset">New day</button>
         </div>
+      </div>
+
+      <div class="card" id="buffCard">
+        <div class="card-head">
+          <h2>Combat Buffs</h2>
+          <div class="buff-head-actions">
+            <button class="section-edit-btn" id="buffNewDay" type="button"><span>New day</span></button>
+            <button class="section-edit-btn" id="buffEndAll" type="button"><span>End all</span></button>
+          </div>
+        </div>
+        <div class="hint">Tap a spell or power when you use it, tap again when it ends. Attacks, AC, saves, abilities, skills and hp update where they are on the sheet and turn light blue. New day ends every buff and recovers the Balance power's daily use.</div>
+        <div class="buff-summary" id="buffSummary" hidden></div>
+        <div id="buffBalance"></div>
+        <div id="buffList"></div>
       </div>
 
       <div class="card">

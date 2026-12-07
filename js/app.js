@@ -693,12 +693,21 @@
   // ---------------- Combat buffs card ----------------
   // One toggle per spell; on means it's running. Spells not castable yet show the cleric level
   // they arrive at (and their numbers at that level).
+  // Progressive disclosure: the buffs that are on stay in view; the rest (off, then not yet
+  // castable) sit behind "View more".
+  var buffsExpanded = false;
   function renderBuffs(){
     var box = document.getElementById("buffList");
     if (!box) return;
     box.innerHTML = "";
-    var cl = casterLevel();
-    (CF.COMBAT_BUFFS || []).forEach(function(b){
+    var cl = casterLevel(), all = CF.COMBAT_BUFFS || [];
+    var onList = all.filter(buffOn);
+    var rest = all.filter(function(b){ return !buffOn(b) && buffReady(b); })
+      .concat(all.filter(function(b){ return !buffReady(b); }));
+    var more = el("div", "buff-more");
+    more.id = "buffMore";
+    more.hidden = !buffsExpanded;
+    function add(target, b){
       var ready = buffReady(b), on = buffOn(b), from = CF.spellLevelFrom(b.level), at = ready ? cl : Math.max(cl, from);
       var btn = el("button", "power-block buff-toggle" + (on ? " active" : "") + (ready ? "" : " locked"));
       btn.type = "button";
@@ -724,8 +733,24 @@
         if (state.buffs.on[b.key]) delete state.buffs.on[b.key]; else state.buffs.on[b.key] = true;
         rebuild();
       });
-      box.appendChild(btn);
-    });
+      target.appendChild(btn);
+    }
+    onList.forEach(function(b){ add(box, b); });
+    rest.forEach(function(b){ add(more, b); });
+    if (rest.length) {
+      var ready = rest.filter(buffReady).length, label = buffsExpanded ? "View less" :
+        "View more · " + ready + " ready" + (rest.length > ready ? ", " + (rest.length - ready) + " later" : "");
+      var tog = el("button", "buff-more-btn");
+      tog.type = "button";
+      tog.setAttribute("aria-expanded", String(buffsExpanded));
+      tog.setAttribute("aria-controls", "buffMore");
+      tog.innerHTML = '<svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="' +
+        (buffsExpanded ? "M4 10l4-4 4 4" : "M4 6l4 4 4-4") + '"/></svg>';
+      tog.appendChild(el("span", "", label));
+      tog.addEventListener("click", function(){ buffsExpanded = !buffsExpanded; renderBuffs(); });
+      box.appendChild(tog);
+      box.appendChild(more);
+    }
     var end = document.getElementById("buffEndAll");
     if (end) end.disabled = !activeBuffs().length && !(state.balance && state.balance.active);
   }

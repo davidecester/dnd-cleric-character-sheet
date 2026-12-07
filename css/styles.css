@@ -386,6 +386,8 @@ details.breakdown[open] summary::after{content:' ▴';}
 .buff-toggle.locked{cursor:default;opacity:.55;}
 .buff-toggle:disabled{color:inherit;}
 .buff-toggle.active .power-uses{color:var(--celestial);border-color:rgba(127,212,255,0.6);}
+.buff-more-btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin:2px 0 8px;padding:10px 12px;border-radius:var(--radius-pill);border:1px solid var(--glass-border);background:rgba(255,255,255,0.04);color:var(--celestial);font-family:var(--font-mono);font-size:11px;letter-spacing:1px;text-transform:uppercase;}
+.buff-more-btn .btn-icon{width:12px;height:12px;}
 .buff-balance-actions{margin:-2px 0 10px;}
 .buff-meta{font-family:var(--font-mono);font-size:11px;color:var(--text-2);margin-top:3px;}
 .buff-summary{margin:10px 0 12px;}

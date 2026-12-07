@@ -75,7 +75,7 @@ window.CaseFile = window.CaseFile || {};
     "Extra Turning": { type:"General", prereq:"Turn undead", summary:"+4 turn/rebuke attempts per day." },
     "Improved Turning": { type:"General", prereq:"Turn undead", summary:"Turn undead as one level higher." },
     "Divine Metamagic": { type:"Divine", prereq:"Turn undead, the metamagic feat", source:"Complete Divine",
-      summary:"Apply a metamagic feat for 1 + its level cost in turn attempts, with no higher slot." },
+      summary:"Apply a metamagic feat by spending turn attempts instead of using a higher slot (book: 1 + its level cost; table house rule: just its level cost)." },
     "Divine Might": { type:"Divine", prereq:"Power Attack, turn undead", source:"Complete Warrior", combat:true,
       summary:"Free action, 1 turn attempt: + Cha bonus to weapon damage for 1 round." },
     "Divine Vigor": { type:"Divine", prereq:"Turn undead", source:"Complete Warrior", combat:true,

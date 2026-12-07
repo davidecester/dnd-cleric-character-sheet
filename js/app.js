@@ -861,7 +861,7 @@
     renderDomainTurning();
   }
 
-  // Turn attempts used today: a log of uses, each costing 1 (turn undead) or 1 + the metamagic
+  // Turn attempts used today: a log of uses, each costing 1 (turn undead) or (house rule) the metamagic
   // feat's slot increase (Divine Metamagic, Complete Divine). Undo takes back the last one.
   function turnLog(){
     state.turning = state.turning || { log:[] };
@@ -888,7 +888,7 @@
       }
     });
     return names.filter(function(n, i){ return names.indexOf(n) === i; }).map(function(n){
-      return { name:n, cost:1 + CF.FEAT_RULES[n].levels };
+      return { name:n, cost:CF.divineMetamagicCost(CF.FEAT_RULES[n].levels) };
     });
   }
   function updateTurnTracker(){
@@ -916,7 +916,9 @@
       if (o.cost > max) short.push(o.name + " needs " + o.cost);
     });
     note.hidden = !opts.length;
-    note.textContent = opts.length ? "Divine Metamagic: spend 1 + the feat's level cost in turn attempts, cast in the normal slot." +
+    var rule = document.getElementById("dmmHouseRule");
+    if (rule) rule.hidden = !opts.length || !CF.DIVINE_METAMAGIC_HOUSE_RULE;
+    note.textContent = opts.length ? "Divine Metamagic: spend " + (CF.DIVINE_METAMAGIC_HOUSE_RULE ? "the feat's level cost" : "1 + the feat's level cost") + " in turn attempts, cast in the normal slot." +
       (short.length ? " " + short.join(", ") + " — more than your " + max + " per day." : "") : "";
   }
   function spendTurn(what, cost){
@@ -1573,11 +1575,11 @@
     if (name === "Divine Metamagic" || name === "Divine Might" || name === "Divine Vigor") {
       var et = featCount("Extra Turning");
       var line = "Turn attempts/day: " + turnAttempts() + " (3 + Cha " + signed(abilityMod("cha")) + (et ? " + " + 4 * et + " Extra Turning" : "") + ").";
-      // Divine Metamagic (X): costs 1 + X's slot increase in turn attempts.
+      // Divine Metamagic (X): costs X's slot increase in turn attempts (+1 by the book; see classes.js).
       var m = name === "Divine Metamagic" && String(title || "").match(/\(([^)]+)\)/);
       var mm = m ? CF.findFeat(m[1]) : null;
       var up = mm ? String(mm.rules.summary).match(/slot \+(\d+)/) : null;
-      if (up) line += " " + mm.name + " costs " + (1 + Number(up[1])) + " attempts.";
+      if (up) line += " " + mm.name + " costs " + CF.divineMetamagicCost(Number(up[1])) + " attempts.";
       return line;
     }
     return "";

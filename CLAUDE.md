@@ -50,6 +50,9 @@ at the end of `styles.css`; check those widths too when adding or reordering car
 - Table rulings that override the books:
   - Alignment domains are allowed whatever the cleric's alignment (Law is open to Caelian, Neutral Good).
     `IGNORE_DOMAIN_ALIGNMENT` in `classes.js`; don't block or warn on it.
+  - Divine Metamagic costs only the metamagic feat's level increase in turn attempts (Quicken Spell = 4), not
+    1 + the increase as in Complete Divine. `DIVINE_METAMAGIC_HOUSE_RULE` in `classes.js` (false = by the book);
+    the Turn Undead card shows it under a collapsed "House rule" tip.
   - Allowed domains, with granted powers and domain spells, are in `DOMAIN_OPTIONS` in `classes.js` (deity: Nature, Magic, Balance, Earth;
     ascension concept: Law, Good, Protection, Inquisition).
   - The Nature domain is the shaman domain from Oriental Adventures (realmshelps.net "Nature (Shaman)"),

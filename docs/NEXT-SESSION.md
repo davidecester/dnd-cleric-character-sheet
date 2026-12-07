@@ -30,7 +30,7 @@ allowed books, table rulings); this file covers what was in progress and what's 
    House rules: "Add domain" opens extra domain slots, and "New house-rule domain" lets the owner write their own
    (name, power, 9 spells, optional turning power; `state.customDomains`), picked like the others.
 2. **Turning trackers: done.** The Turn Undead card counts attempts used today (with Undo and New day),
-   has Divine Metamagic buttons once a "Divine Metamagic (…)" feat is in the feats list (cost 1 + slot increase,
+   has Divine Metamagic buttons once a "Divine Metamagic (…)" feat is in the feats list (cost = slot increase by house rule, `DIVINE_METAMAGIC_HOUSE_RULE`;
    from `levels` in `feats.js`), and shows Earth / Nature turning cards with their own uses when those domains are chosen.
 3. **Level-up button: done.** "Level up to N" in the Character Build opens a guided card: hit die (type or roll)
    → ability +1 at 4/8/12… → skill points (budget, max ranks, cross-class half ranks) → feat if due (from the
@@ -58,7 +58,7 @@ allowed books, table rulings); this file covers what was in progress and what's 
 - Feats: Quicken Spell (1), Divine Metamagic (Quicken Spell) (3), Extra Turning (6). No Power Attack (dropped by
   the owner; `featPlanRev` 2 swaps it on old sheets). Levels 9 to 18 open, with the pool above
   (Improved Toughness: +1 hp per level, worked into max hp by `featHp`). Divine
-  Metamagic + Quicken costs 5 turn attempts: he has 9/day now (one quickened spell), 13 from level 9 (two).
+  Metamagic + Quicken costs 4 turn attempts by house rule (5 by the book): he has 9/day now (two quickened spells), 13 from level 9 (three).
 - Weapons: one-handed Morningstar works with a shield. Spear and longspear are two-handed
   (no shield except a buckler, −1 attack). Shortspear is one-handed.
 - Gear: +1 Longspear (two-handed), Morningstar, Full Plate, Heavy Steel Shield (+2 AC; armor check penalty −8 with the plate), Periapt of Wisdom +2, Cloak of Resistance +1,

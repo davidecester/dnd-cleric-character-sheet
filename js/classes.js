@@ -143,6 +143,10 @@ window.CaseFile = window.CaseFile || {};
       ] }
   ];
   var IGNORE_DOMAIN_ALIGNMENT = true;
+  // Table ruling: Divine Metamagic costs only the metamagic feat's slot increase in turn attempts
+  // (Quicken Spell = 4). Complete Divine says 1 + the increase (Quicken = 5): set false to go back.
+  var DIVINE_METAMAGIC_HOUSE_RULE = true;
+  function divineMetamagicCost(levels){ return DIVINE_METAMAGIC_HOUSE_RULE ? levels : 1 + levels; }
 
   // Base attack: good = level, medium = ¾ level, poor = ½ level.
   function classBab(prog, lvl){
@@ -226,6 +230,8 @@ window.CaseFile = window.CaseFile || {};
   window.CaseFile.CLASSES = CLASSES;
   window.CaseFile.DOMAIN_OPTIONS = DOMAIN_OPTIONS;
   window.CaseFile.IGNORE_DOMAIN_ALIGNMENT = IGNORE_DOMAIN_ALIGNMENT;
+  window.CaseFile.DIVINE_METAMAGIC_HOUSE_RULE = DIVINE_METAMAGIC_HOUSE_RULE;
+  window.CaseFile.divineMetamagicCost = divineMetamagicCost;
   window.CaseFile.findDomain = function(name){
     return DOMAIN_OPTIONS.filter(function(d){ return d.name === name; })[0] || null;
   };

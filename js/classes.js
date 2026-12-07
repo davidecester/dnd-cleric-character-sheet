@@ -166,6 +166,7 @@ window.CaseFile = window.CaseFile || {};
   // stack (the highest counts), penalties always do. Targets: str/con/dex, attack, damage, ac,
   // deflection, natural, armor (enhancement on armor), saves, skills, grapple.
   // Also: babFull (BAB = character level), large (size Large), temp, dr, notes.
+  // acQuick: also a quick switch on the Overview's Armor Class card (acText = its short line).
   var COMBAT_BUFFS = [
     { key:"bless", name:"Bless", level:1, dur:function(cl){ return cl + " min"; },
       effects:function(){ return { mods:[["attack","morale",1]], notes:["+1 morale on saves against fear (Bless)."] }; },
@@ -173,7 +174,8 @@ window.CaseFile = window.CaseFile || {};
     { key:"divineFavor", name:"Divine Favor", level:1, dur:function(){ return "1 min"; },
       effects:function(cl){ var b = Math.max(1, Math.min(3, Math.floor(cl / 3))); return { mods:[["attack","luck",b],["damage","luck",b]] }; },
       desc:function(cl){ var b = Math.max(1, Math.min(3, Math.floor(cl / 3))); return "+" + b + " luck on attack and weapon damage rolls (+1 per 3 caster levels, max +3)."; } },
-    { key:"shieldOfFaith", name:"Shield of Faith", level:1, dur:function(cl){ return cl + " min"; },
+    { key:"shieldOfFaith", name:"Shield of Faith", level:1, acQuick:true, dur:function(cl){ return cl + " min"; },
+      acText:function(cl){ return "+" + Math.min(5, 2 + Math.floor(cl / 6)) + " deflection"; },
       effects:function(cl){ return { mods:[["deflection","deflection",Math.min(5, 2 + Math.floor(cl / 6))]] }; },
       desc:function(cl){ return "+" + Math.min(5, 2 + Math.floor(cl / 6)) + " deflection bonus to AC, touch AC too (+2, +1 per 6 caster levels)."; } },
     { key:"aid", name:"Aid", level:2, dur:function(cl){ return cl + " min"; },
@@ -185,7 +187,8 @@ window.CaseFile = window.CaseFile || {};
     { key:"bearsEndurance", name:"Bear's Endurance", level:2, dur:function(cl){ return cl + " min"; },
       effects:function(){ return { mods:[["con","enhancement",4]] }; },
       desc:function(){ return "+4 enhancement bonus to Constitution: more hp and Fortitude. The hp go when it ends."; } },
-    { key:"magicVestment", name:"Magic Vestment", level:3, dur:function(cl){ return cl + " h"; },
+    { key:"magicVestment", name:"Magic Vestment", level:3, acQuick:true, dur:function(cl){ return cl + " h"; },
+      acText:function(cl){ return "+" + Math.max(1, Math.min(5, Math.floor(cl / 4))) + " armor"; },
       effects:function(cl){ return { mods:[["armor","enhancement",Math.max(1, Math.min(5, Math.floor(cl / 4)))]] }; },
       desc:function(cl){ return "Armor gains a +" + Math.max(1, Math.min(5, Math.floor(cl / 4))) + " enhancement bonus (+1 per 4 caster levels). Doesn't stack with the armor's own enhancement."; } },
     { key:"prayer", name:"Prayer", level:3, dur:function(cl){ return cl + " rounds"; },

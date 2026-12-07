@@ -41,10 +41,10 @@ allowed books, table rulings); this file covers what was in progress and what's 
 5. **Feat plan, levels 9 to 18:** open. The owner wants a pool of suggestions at each feat level (in `featPlan` options):
    Extra Turning, Improved Toughness, Toughness, Improved Initiative, Endurance, Diehard, Martial Study. No feat is marked as suggested: the owner decides at each level.
 6. **Check on the owner's iPhone:** hp digits no longer cropped; icon/label centring with IBM Plex Mono; the `/howtoplay` page.
-8. **Combat buffs and touch spells: done.** Combat tab: Melee / Ranged touch (BAB + Str / Dex) in the Attacks card;
-   Combat Buffs card toggles Bless, Divine Favor, Shield of Faith, Aid, Bull's Strength, Bear's Endurance, Magic Vestment,
+8. **Combat buffs and touch spells: done.** Combat tab: Melee / Ranged touch (BAB + Str / Dex) in the Attacks card.
+   Magic tab: Combat Buffs card toggles Bless, Divine Favor, Shield of Faith, Aid, Bull's Strength, Bear's Endurance, Magic Vestment,
    Prayer, Divine Power, Righteous Might (cleric 9), Stoneskin (Earth, cleric 11), Iron Body (Earth, cleric 15).
-   Balance domain power lives here too (removed from the Overview AC card). The card only switches buffs; values update where they are.
+   Balance lives there too, and on the Overview's Armor Class card with quick switches for Shield of Faith and Magic Vestment (`acQuick`). The card only switches buffs; values update where they are.
    Same-type bonuses don't stack. Rules from the PHB; d20srd blocks automated reads, so check against the book if in doubt.
 7. **How to Play page: done.** `/howtoplay` shows Catchphrases and How to Play, read-only from the saved sheet;
    opened by the button after the Story tab's Catchphrases card. Edits stay on the Story tab.

@@ -693,50 +693,98 @@
   // ---------------- Combat buffs card ----------------
   // One toggle per spell; on means it's running. Spells not castable yet show the cleric level
   // they arrive at (and their numbers at that level).
-  // Progressive disclosure: the buffs that are on stay in view; the rest (off, then not yet
-  // castable) sit behind "View more".
+  // One switch for a buff spell. Compact (Armor Class card): a short AC line instead of the rules text.
+  function buffToggle(b, compact){
+    var cl = casterLevel(), ready = buffReady(b), on = buffOn(b), from = CF.spellLevelFrom(b.level), at = ready ? cl : Math.max(cl, from);
+    var btn = el("button", "power-block buff-toggle" + (on ? " active" : "") + (ready ? "" : " locked") + (compact ? " compact" : ""));
+    btn.type = "button";
+    btn.setAttribute("role", "switch");
+    btn.setAttribute("aria-checked", String(on));
+    btn.disabled = !ready;
+    var head = el("div", "power-head"), txt = el("div");
+    txt.appendChild(el("div", "power-title", b.name));
+    var ord = b.level + (["th","st","nd","rd"][b.level] || "th");
+    txt.appendChild(el("div", "buff-meta", compact && b.acText ? b.acText(at) + " · " + b.dur(at)
+      : ord + "-level" + (b.domain ? " " + b.domain + " domain" : "") + " spell · " + b.dur(at)));
+    head.appendChild(txt);
+    var badge;
+    if (ready) badge = on ? "On" : "Off";
+    else if (b.domain && !hasDomain(b.domain)) badge = b.domain + " domain";
+    else badge = "From cleric " + from;
+    head.appendChild(el("div", "power-uses", badge));
+    btn.appendChild(head);
+    if (!compact) btn.appendChild(el("div", "power-desc", (ready ? "" : "At caster level " + at + ": ") + b.desc(at)));
+    btn.addEventListener("click", function(){
+      state.buffs = state.buffs || { on:{} };
+      state.buffs.on = state.buffs.on || {};
+      if (state.buffs.on[b.key]) delete state.buffs.on[b.key]; else state.buffs.on[b.key] = true;
+      rebuild();
+    });
+    return btn;
+  }
+  // Balance domain power (1/day, Wis bonus to AC for 1 round per cleric level): its switch and,
+  // while on, a −1 round button. Shown on the Combat Buffs card and the Armor Class card.
+  function balanceNodes(compact){
+    if (!hasDomain("Balance")) return [];
+    var b = state.balance || {}, bonus = Math.max(0, abilityMod("wis")), lvl = Math.max(1, num(state.level));
+    var btn = el("button", "power-block buff-toggle" + (b.active ? " active" : "") + (compact ? " compact" : ""));
+    btn.type = "button";
+    btn.setAttribute("role", "switch");
+    btn.setAttribute("aria-checked", String(!!b.active));
+    btn.disabled = !b.active && !!b.used;
+    var head = el("div", "power-head"), txt = el("div");
+    txt.appendChild(el("div", "power-title", compact ? "Balance" : "Balance (domain power)"));
+    txt.appendChild(el("div", "buff-meta", (compact ? "+" + bonus + " AC (Wis) · " : "1/day · free action · ") + lvl + " rounds"));
+    head.appendChild(txt);
+    head.appendChild(el("div", "power-uses", b.active ? "On · " + b.rounds + (b.rounds === 1 ? " round" : " rounds") : b.used ? "Used today" : "Off"));
+    btn.appendChild(head);
+    if (!compact) btn.appendChild(el("div", "power-desc", "+" + bonus + " to AC (your Wis bonus), touch and flat-footed AC too."));
+    btn.addEventListener("click", function(){
+      if (state.balance.active) { state.balance.active = false; state.balance.rounds = 0; }
+      else if (!state.balance.used) state.balance = { active:true, rounds:lvl, used:1 };
+      else return;
+      recomputeDerived(); scheduleSave();
+    });
+    var out = [btn];
+    if (b.active) {
+      var acts = el("div", "power-actions buff-balance-actions");
+      var tick = el("button", "power-btn", "−1 round");
+      tick.type = "button";
+      tick.addEventListener("click", function(){
+        state.balance.rounds -= 1;
+        if (state.balance.rounds <= 0) { state.balance.active = false; state.balance.rounds = 0; }
+        recomputeDerived(); scheduleSave();
+      });
+      acts.appendChild(tick);
+      out.push(acts);
+    }
+    return out;
+  }
+  // Combat Buffs card (Magic tab) with progressive disclosure: the buffs that are on stay in view;
+  // the rest (off, then not yet castable) sit behind "View more". The Armor Class card gets quick
+  // switches for Balance and the AC spells (acQuick in COMBAT_BUFFS).
   var buffsExpanded = false;
   function renderBuffs(){
+    var all = CF.COMBAT_BUFFS || [];
+    var acBox = document.getElementById("acBuffs");
+    if (acBox) {
+      acBox.innerHTML = "";
+      balanceNodes(true).forEach(function(n){ acBox.appendChild(n); });
+      all.filter(function(b){ return b.acQuick; }).forEach(function(b){ acBox.appendChild(buffToggle(b, true)); });
+    }
+    var bal = document.getElementById("buffBalance");
+    if (bal) { bal.innerHTML = ""; balanceNodes(false).forEach(function(n){ bal.appendChild(n); }); }
     var box = document.getElementById("buffList");
     if (!box) return;
     box.innerHTML = "";
-    var cl = casterLevel(), all = CF.COMBAT_BUFFS || [];
     var onList = all.filter(buffOn);
     var rest = all.filter(function(b){ return !buffOn(b) && buffReady(b); })
       .concat(all.filter(function(b){ return !buffReady(b); }));
     var more = el("div", "buff-more");
     more.id = "buffMore";
     more.hidden = !buffsExpanded;
-    function add(target, b){
-      var ready = buffReady(b), on = buffOn(b), from = CF.spellLevelFrom(b.level), at = ready ? cl : Math.max(cl, from);
-      var btn = el("button", "power-block buff-toggle" + (on ? " active" : "") + (ready ? "" : " locked"));
-      btn.type = "button";
-      btn.setAttribute("role", "switch");
-      btn.setAttribute("aria-checked", String(on));
-      btn.disabled = !ready;
-      var head = el("div", "power-head"), txt = el("div");
-      txt.appendChild(el("div", "power-title", b.name));
-      var ord = b.level + (["th","st","nd","rd"][b.level] || "th");
-      var meta = ord + "-level" + (b.domain ? " " + b.domain + " domain" : "") + " spell · " + b.dur(at);
-      txt.appendChild(el("div", "buff-meta", meta));
-      head.appendChild(txt);
-      var badge;
-      if (ready) badge = on ? "On" : "Off";
-      else if (b.domain && !hasDomain(b.domain)) badge = b.domain + " domain";
-      else badge = "From cleric " + from;
-      head.appendChild(el("div", "power-uses", badge));
-      btn.appendChild(head);
-      btn.appendChild(el("div", "power-desc", (ready ? "" : "At caster level " + at + ": ") + b.desc(at)));
-      btn.addEventListener("click", function(){
-        state.buffs = state.buffs || { on:{} };
-        state.buffs.on = state.buffs.on || {};
-        if (state.buffs.on[b.key]) delete state.buffs.on[b.key]; else state.buffs.on[b.key] = true;
-        rebuild();
-      });
-      target.appendChild(btn);
-    }
-    onList.forEach(function(b){ add(box, b); });
-    rest.forEach(function(b){ add(more, b); });
+    onList.forEach(function(b){ box.appendChild(buffToggle(b)); });
+    rest.forEach(function(b){ more.appendChild(buffToggle(b)); });
     if (rest.length) {
       var ready = rest.filter(buffReady).length, label = buffsExpanded ? "View less" :
         "View more · " + ready + " ready" + (rest.length > ready ? ", " + (rest.length - ready) + " later" : "");
@@ -1120,48 +1168,8 @@
   }
 
   // ---------------- Balance domain power ----------------
-  function updateBalanceUI(){ renderBalanceBuff(); }
-  // Balance domain power (1/day, Wis bonus to AC for 1 round per cleric level), on the Combat Buffs card.
-  function renderBalanceBuff(){
-    var box = document.getElementById("buffBalance");
-    if (!box) return;
-    box.innerHTML = "";
-    if (!hasDomain("Balance")) return;
-    var b = state.balance || {}, bonus = Math.max(0, abilityMod("wis")), lvl = Math.max(1, num(state.level));
-    var btn = el("button", "power-block buff-toggle" + (b.active ? " active" : ""));
-    btn.type = "button";
-    btn.setAttribute("role", "switch");
-    btn.setAttribute("aria-checked", String(!!b.active));
-    btn.disabled = !b.active && !!b.used;
-    var head = el("div", "power-head"), txt = el("div");
-    txt.appendChild(el("div", "power-title", "Balance (domain power)"));
-    txt.appendChild(el("div", "buff-meta", "1/day · free action · " + lvl + " rounds"));
-    head.appendChild(txt);
-    head.appendChild(el("div", "power-uses", b.active ? "On · " + b.rounds + (b.rounds === 1 ? " round" : " rounds") : b.used ? "Used today" : "Off"));
-    btn.appendChild(head);
-    btn.appendChild(el("div", "power-desc", "+" + bonus + " to AC (your Wis bonus), touch and flat-footed AC too."));
-    btn.addEventListener("click", function(){
-      if (state.balance.active) { state.balance.active = false; state.balance.rounds = 0; }
-      else if (!state.balance.used) state.balance = { active:true, rounds:lvl, used:1 };
-      else return;
-      recomputeDerived(); scheduleSave();
-    });
-    box.appendChild(btn);
-    if (b.active) {
-      var acts = el("div", "power-actions buff-balance-actions");
-      var tick = el("button", "power-btn", "−1 round");
-      tick.type = "button";
-      tick.addEventListener("click", function(){
-        state.balance.rounds -= 1;
-        if (state.balance.rounds <= 0) { state.balance.active = false; state.balance.rounds = 0; }
-        recomputeDerived(); scheduleSave();
-      });
-      acts.appendChild(tick);
-      box.appendChild(acts);
-    }
-    var end = document.getElementById("buffEndAll");
-    if (end) end.disabled = !activeBuffs().length && !b.active;
-  }
+  // Its switches are built by balanceNodes() with the other buffs.
+  function updateBalanceUI(){ renderBuffs(); }
 
   // ---------------- Skills ----------------
   var ABILS = ["str","dex","con","int","wis","cha"];
@@ -1721,7 +1729,6 @@
     updateHpBar();
     renderAttacksView();
     renderCombatFeats();
-    renderBuffs();
     renderSpellLevels();
     renderDomains();
     renderHeaderView();

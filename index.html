@@ -139,6 +139,7 @@
           <div class="stat-box"><label>Touch</label><div class="computed-value" id="out-ac-touch">10</div></div>
           <div class="stat-box"><label>Flat-Foot</label><div class="computed-value" id="out-ac-ff">18</div></div>
         </div>
+        <div class="ac-buffs" id="acBuffs"></div>
         <details class="breakdown">
           <summary>Edit breakdown</summary>
           <div class="breakdown-body">
@@ -263,20 +264,6 @@
           </div>
           <div class="hint">Melee touch (inflict and cure spells on undead) = BAB + Str. Ranged touch (rays) = BAB + Dex. Both add attack bonuses from buffs and size, and hit the target's touch AC.</div>
         </div>
-      </div>
-
-      <div class="card" id="buffCard">
-        <div class="card-head">
-          <h2>Combat Buffs</h2>
-          <div class="buff-head-actions">
-            <button class="section-edit-btn" id="buffNewDay" type="button"><span>New day</span></button>
-            <button class="section-edit-btn" id="buffEndAll" type="button"><span>End all</span></button>
-          </div>
-        </div>
-        <div class="hint">Tap a spell or power when you use it, tap again when it ends. Attacks, AC, saves, abilities, skills and hp update where they are on the sheet and turn light blue. New day ends every buff and recovers the Balance power's daily use.</div>
-        <div class="buff-summary" id="buffSummary" hidden></div>
-        <div id="buffBalance"></div>
-        <div id="buffList"></div>
       </div>
 
       <div class="card" id="combatFeatsCard" hidden>
@@ -404,6 +391,20 @@
         <div class="power-actions turn-reset">
           <button class="power-btn ghost" id="turnReset">New day</button>
         </div>
+      </div>
+
+      <div class="card" id="buffCard">
+        <div class="card-head">
+          <h2>Combat Buffs</h2>
+          <div class="buff-head-actions">
+            <button class="section-edit-btn" id="buffNewDay" type="button"><span>New day</span></button>
+            <button class="section-edit-btn" id="buffEndAll" type="button"><span>End all</span></button>
+          </div>
+        </div>
+        <div class="hint">Tap a spell or power when you use it, tap again when it ends. Attacks, AC, saves, abilities, skills and hp update where they are on the sheet and turn light blue. New day ends every buff and recovers the Balance power's daily use.</div>
+        <div class="buff-summary" id="buffSummary" hidden></div>
+        <div id="buffBalance"></div>
+        <div id="buffList"></div>
       </div>
 
       <div class="card">

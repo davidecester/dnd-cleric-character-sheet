@@ -580,7 +580,6 @@ body.lightbox-open{overflow:hidden;}
 .house-rule summary::before{content:"▸";font-size:10px;}
 .house-rule[open] summary::before{content:"▾";}
 .house-rule p{margin:6px 0 0;padding:9px 11px;border-radius:10px;background:rgba(232,201,138,0.07);border:1px solid rgba(232,201,138,0.3);line-height:1.45;}
-.house-rule code{font-family:var(--font-mono);font-size:11px;color:var(--text-1);}
 .rule-note{display:flex;gap:10px;align-items:center;margin-top:14px;padding:10px 12px;border-radius:12px;background:rgba(232,201,138,0.07);border:1px solid rgba(232,201,138,0.35);color:var(--gold-strong);}
 .rule-note .btn-icon{width:16px;height:16px;flex:none;margin-top:1px;}
 .rule-note p{margin:0 0 6px;font-size:12.5px;line-height:1.45;color:var(--text-2);}

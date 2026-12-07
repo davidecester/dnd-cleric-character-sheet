@@ -14,8 +14,9 @@ Mobile-first D&D 3.5 cleric character sheet. Plain static site, no build step:
   - `data.js` holds `DEFAULT_DATA` (the character's baseline stats, restored by "Restore original")
   - `feats.js` holds `FEAT_RULES`, short 3.5 feat summaries shown on the Skills and Combat tabs
   - `classes.js` holds `CLASSES`, the 3.5 class tables (BAB, saves, hit die, skill points, spells per day);
-    prestige classes go there in the same shape; also `COMBAT_BUFFS`, the Combat tab's buff spells (typed bonuses
-    per caster level; `effMod`/`effBab`/`derivedStats()` in `app.js` add the active ones on top of the saved scores)
+    prestige classes go there in the same shape; also `COMBAT_BUFFS`, the buff spells for the Magic tab's Combat Buffs card (typed bonuses
+    per caster level; `effMod`/`effBab`/`derivedStats()` in `app.js` add the active ones on top of the saved scores;
+    `acQuick` buffs (Shield of Faith, Magic Vestment) and Balance also get switches in the Overview AC card)
   - `app.js` handles rendering, 3.5e rules math and autosave to local storage
   - The Character Build (header "Edit & level up") holds class levels, ability base/racial/items/increases and hp rolls;
     `computeBuild()` derives level, abilities, BAB, saves, max hp, attacks and spells per day from them

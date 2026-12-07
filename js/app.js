@@ -82,6 +82,7 @@
         if (saved && quickenFeatPlan(saved)) migrated = true;
         if (saved && extraTurningAtFirst(saved)) migrated = true;
         if (saved && addHeavyShield(saved)) migrated = true;
+        if (saved && levelUpTo7(saved)) migrated = true;
         (state.featPlan || []).forEach(function(p){
           if (num(p.level) === 18 && p.name === "Combat Reflexes") p.name = "";
           var def = DEFAULT_DATA.featPlan.filter(function(d){ return num(d.level) === num(p.level); })[0];
@@ -160,6 +161,20 @@
       if ((num(l.level) === 2 || num(l.level) === 3) && num(l.total) > 0) { l.total = num(l.total) + 1; l.remaining = num(l.remaining) + 1; }
     });
     if (state.domains && state.domains.balance) state.domains.balance = state.domains.balance.replace("for 5 rounds", "for 6 rounds");
+    return true;
+  }
+
+  // Level 7 (cleric 7): applied once to a sheet saved at level 6, through the guided level-up,
+  // so "Undo level 7" in the Character Build can reverse it. Hp roll 8; 2 skill points:
+  // 1 Concentration, 1 Knowledge (the planes). No feat or ability increase at 7th.
+  function levelUpTo7(saved){
+    if (num(saved.levelRev) >= 7) return false;
+    state.levelRev = 7;
+    if (num(state.level) !== 6 || buildClasses().length !== 1) return false;
+    lu = { cls:luClassName(), step:0, roll:8, ability:"", skills:{ "Concentration":1, "Knowledge (the planes)":1 }, feat:"", other:"" };
+    applyLevelUp();
+    lu = null;
+    computeBuild(true);
     return true;
   }
 

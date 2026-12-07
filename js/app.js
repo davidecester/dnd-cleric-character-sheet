@@ -764,16 +764,20 @@
     box.hidden = !names.length;
     if (!names.length) return;
     box.appendChild(el("div", "buff-active", "Active: " + names.join(", ")));
-    var row = el("div", "stat-row");
-    [["AC", d.acTotal, d.acBuffed], ["Touch AC", d.acTouch, d.acBuffed], ["Fort", signed(d.fort), d.saveBuff.fort],
-     ["Ref", signed(d.ref), d.saveBuff.ref], ["Will", signed(d.will), d.saveBuff.will], ["Grapple", signed(d.grapple), d.grappleBuffed]
-    ].forEach(function(x){
-      var sb = el("div", "stat-box" + (x[2] ? " buffed" : ""));
-      sb.appendChild(el("label", "", x[0]));
-      sb.appendChild(el("div", "computed-value", String(x[1])));
-      row.appendChild(sb);
-    });
-    box.appendChild(row);
+    function statRow(items){
+      var row = el("div", "stat-row");
+      items.forEach(function(x){
+        var sb = el("div", "stat-box" + (x[2] ? " buffed" : ""));
+        sb.appendChild(el("label", "", x[0]));
+        sb.appendChild(el("div", "computed-value", String(x[1])));
+        row.appendChild(sb);
+      });
+      box.appendChild(row);
+    }
+    // Defense and grapple on top, then the three saves together under their own title.
+    statRow([["AC", d.acTotal, d.acBuffed], ["Touch AC", d.acTouch, d.acBuffed], ["Grapple", signed(d.grapple), d.grappleBuffed]]);
+    box.appendChild(el("div", "resist-title", "Saving throws"));
+    statRow([["Fort", signed(d.fort), d.saveBuff.fort], ["Ref", signed(d.ref), d.saveBuff.ref], ["Will", signed(d.will), d.saveBuff.will]]);
     var lines = [];
     var abil = ABILS.filter(function(k){ return effAbility(k) !== num(state.abilities[k]); }).map(function(k){
       return ABIL_LABEL[k] + " " + effAbility(k) + " (" + signed(effMod(k)) + ")";

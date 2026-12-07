@@ -392,8 +392,8 @@ details.breakdown[open] summary::after{content:' ▴';}
 .buff-meta{font-family:var(--font-mono);font-size:11px;color:var(--text-2);margin-top:3px;}
 .buff-summary{margin:10px 0 12px;}
 .buff-active{font-size:13px;color:var(--celestial);margin-bottom:8px;}
-.buff-summary .stat-row{flex-wrap:wrap;}
-.buff-summary .stat-box{min-width:calc(33.33% - 6px);flex:1 1 calc(33.33% - 6px);}
+.buff-summary .stat-row{flex-wrap:nowrap;}
+.buff-summary .stat-box{min-width:0;flex:1 1 0;}
 .buff-notes{margin:0;padding-left:18px;font-size:12.5px;line-height:1.45;color:var(--text-2);}
 .buff-notes li{margin-bottom:3px;}
 

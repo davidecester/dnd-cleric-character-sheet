@@ -761,44 +761,85 @@
     return out;
   }
   // Combat Buffs card (Magic tab) with progressive disclosure: the buffs that are on stay in view;
-  // the rest (off, then not yet castable) sit behind "View more". The Armor Class card gets quick
-  // switches for Balance and the AC spells (acQuick in COMBAT_BUFFS).
-  var buffsExpanded = false;
+  // the castable ones that are off sit behind "View more"; spells above the cleric's level are hidden.
+  // The Armor Class card shows the full Balance block, then the AC spells (acQuick in COMBAT_BUFFS)
+  // that are on, with the rest behind its own "View more".
+  var buffsExpanded = false, acBuffsExpanded = false;
+  // "View more" button plus the hidden list behind it. Clicking flips the flag and re-renders.
+  function moreToggle(box, id, items, expanded, label, flip){
+    if (!items.length) return;
+    var more = el("div", "buff-more");
+    more.id = id;
+    more.hidden = !expanded;
+    items.forEach(function(n){ more.appendChild(n); });
+    var tog = el("button", "buff-more-btn");
+    tog.type = "button";
+    tog.setAttribute("aria-expanded", String(expanded));
+    tog.setAttribute("aria-controls", id);
+    tog.innerHTML = '<svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="' +
+      (expanded ? "M4 10l4-4 4 4" : "M4 6l4 4 4-4") + '"/></svg>';
+    tog.appendChild(el("span", "", expanded ? "View less" : label));
+    tog.addEventListener("click", function(){ flip(); renderBuffs(); });
+    box.appendChild(tog);
+    box.appendChild(more);
+  }
+  // The Balance granted power as a full block for the Armor Class card (Overview).
+  function balanceBlock(){
+    if (!hasDomain("Balance")) return null;
+    var b = state.balance || {}, bonus = Math.max(0, abilityMod("wis")), lvl = Math.max(1, num(state.level));
+    var block = el("div", "power-block" + (b.active ? " active" : ""));
+    var head = el("div", "power-head"), txt = el("div");
+    txt.appendChild(el("div", "power-title", "Balance Domain · Granted Power"));
+    txt.appendChild(el("div", "power-desc", "1/day, free action: add Wis bonus to AC for 1 round per cleric level."));
+    head.appendChild(txt);
+    head.appendChild(el("div", "power-uses", (b.used ? 0 : 1) + "/1 today"));
+    block.appendChild(head);
+    block.appendChild(el("div", "power-status", b.active
+      ? "Active · +" + bonus + " AC · " + b.rounds + (b.rounds === 1 ? " round" : " rounds") + " left"
+      : b.used ? "Used today" : "Ready · +" + bonus + " AC for " + lvl + " rounds"));
+    var acts = el("div", "power-actions");
+    function btn(label, cls, disabled, fn){
+      var x = el("button", "power-btn" + (cls ? " " + cls : ""), label);
+      x.type = "button";
+      x.disabled = disabled;
+      x.addEventListener("click", function(){ fn(); recomputeDerived(); scheduleSave(); });
+      acts.appendChild(x);
+    }
+    btn("Activate", "primary", !!b.active || !!b.used, function(){ state.balance = { active:true, rounds:lvl, used:1 }; });
+    btn("−1 round", "", !b.active, function(){
+      state.balance.rounds -= 1;
+      if (state.balance.rounds <= 0) { state.balance.active = false; state.balance.rounds = 0; }
+    });
+    btn("End", "", !b.active, function(){ state.balance.active = false; state.balance.rounds = 0; });
+    btn("New day", "ghost", false, function(){ state.balance = { active:false, rounds:0, used:0 }; });
+    block.appendChild(acts);
+    return block;
+  }
   function renderBuffs(){
     var all = CF.COMBAT_BUFFS || [];
     var acBox = document.getElementById("acBuffs");
     if (acBox) {
       acBox.innerHTML = "";
-      balanceNodes(true).forEach(function(n){ acBox.appendChild(n); });
-      all.filter(function(b){ return b.acQuick; }).forEach(function(b){ acBox.appendChild(buffToggle(b, true)); });
+      var blk = balanceBlock();
+      if (blk) acBox.appendChild(blk);
+      var acList = all.filter(function(b){ return b.acQuick && buffReady(b); });
+      acList.filter(buffOn).forEach(function(b){ acBox.appendChild(buffToggle(b, true)); });
+      var acOff = acList.filter(function(b){ return !buffOn(b); });
+      moreToggle(acBox, "acBuffMore", acOff.map(function(b){ return buffToggle(b, true); }), acBuffsExpanded,
+        "View more · " + acOff.length + " AC " + (acOff.length === 1 ? "spell" : "spells"),
+        function(){ acBuffsExpanded = !acBuffsExpanded; });
     }
     var bal = document.getElementById("buffBalance");
     if (bal) { bal.innerHTML = ""; balanceNodes(false).forEach(function(n){ bal.appendChild(n); }); }
     var box = document.getElementById("buffList");
     if (!box) return;
     box.innerHTML = "";
-    var onList = all.filter(buffOn);
-    var rest = all.filter(function(b){ return !buffOn(b) && buffReady(b); })
-      .concat(all.filter(function(b){ return !buffReady(b); }));
-    var more = el("div", "buff-more");
-    more.id = "buffMore";
-    more.hidden = !buffsExpanded;
-    onList.forEach(function(b){ box.appendChild(buffToggle(b)); });
-    rest.forEach(function(b){ more.appendChild(buffToggle(b)); });
-    if (rest.length) {
-      var ready = rest.filter(buffReady).length, label = buffsExpanded ? "View less" :
-        "View more · " + ready + " ready" + (rest.length > ready ? ", " + (rest.length - ready) + " later" : "");
-      var tog = el("button", "buff-more-btn");
-      tog.type = "button";
-      tog.setAttribute("aria-expanded", String(buffsExpanded));
-      tog.setAttribute("aria-controls", "buffMore");
-      tog.innerHTML = '<svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="' +
-        (buffsExpanded ? "M4 10l4-4 4 4" : "M4 6l4 4 4-4") + '"/></svg>';
-      tog.appendChild(el("span", "", label));
-      tog.addEventListener("click", function(){ buffsExpanded = !buffsExpanded; renderBuffs(); });
-      box.appendChild(tog);
-      box.appendChild(more);
-    }
+    // Buffs not castable yet stay hidden; they appear once the cleric level allows them.
+    var usable = all.filter(function(b){ return buffReady(b) || buffOn(b); });
+    usable.filter(buffOn).forEach(function(b){ box.appendChild(buffToggle(b)); });
+    var rest = usable.filter(function(b){ return !buffOn(b); });
+    moreToggle(box, "buffMore", rest.map(function(b){ return buffToggle(b); }), buffsExpanded,
+      "View more · " + rest.length + " ready", function(){ buffsExpanded = !buffsExpanded; });
     var end = document.getElementById("buffEndAll");
     if (end) end.disabled = !activeBuffs().length && !(state.balance && state.balance.active);
   }

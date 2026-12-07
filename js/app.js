@@ -764,31 +764,11 @@
     box.hidden = !names.length;
     if (!names.length) return;
     box.appendChild(el("div", "buff-active", "Active: " + names.join(", ")));
-    function statRow(items){
-      var row = el("div", "stat-row");
-      items.forEach(function(x){
-        var sb = el("div", "stat-box" + (x[2] ? " buffed" : ""));
-        sb.appendChild(el("label", "", x[0]));
-        sb.appendChild(el("div", "computed-value", String(x[1])));
-        row.appendChild(sb);
-      });
-      box.appendChild(row);
-    }
-    // Defense and grapple on top, then the three saves together under their own title.
-    statRow([["AC", d.acTotal, d.acBuffed], ["Touch AC", d.acTouch, d.acBuffed], ["Grapple", signed(d.grapple), d.grappleBuffed]]);
-    box.appendChild(el("div", "resist-title", "Saving throws"));
-    statRow([["Fort", signed(d.fort), d.saveBuff.fort], ["Ref", signed(d.ref), d.saveBuff.ref], ["Will", signed(d.will), d.saveBuff.will]]);
     var lines = [];
-    var abil = ABILS.filter(function(k){ return effAbility(k) !== num(state.abilities[k]); }).map(function(k){
-      return ABIL_LABEL[k] + " " + effAbility(k) + " (" + signed(effMod(k)) + ")";
-    });
-    if (abil.length) lines.push(abil.join(" · "));
-    if (d.bab !== num(state.bab)) lines.push("Base attack " + iteratives(d.bab, d.bab));
     if (bt.temp.length) lines.push("Temporary hp: " + bt.temp.join(", ") + ". Lose these first.");
-    var conHp = (effMod("con") - abilityMod("con")) * num(state.level);
-    if (conHp) lines.push("Max hp " + signed(conHp) + " from Con while it lasts (already in hit points).");
     if (bt.dr.length) lines.push(bt.dr.join(" · ") + (bt.dr.length > 1 ? ". DR doesn't stack: use the best one against each hit." : "."));
     bt.notes.forEach(function(n){ lines.push(n); });
+    if (!lines.length) return;
     var ul = el("ul", "buff-notes");
     lines.forEach(function(t){ ul.appendChild(el("li", "", t)); });
     box.appendChild(ul);
@@ -796,6 +776,11 @@
   function bindBuffs(){
     var end = document.getElementById("buffEndAll");
     if (!end) return;
+    document.getElementById("buffNewDay").addEventListener("click", function(){
+      state.buffs = { on:{} };
+      state.balance = { active:false, rounds:0, used:0 };
+      rebuild();
+    });
     end.addEventListener("click", function(){
       state.buffs = { on:{} };
       if (state.balance) { state.balance.active = false; state.balance.rounds = 0; }
@@ -1135,24 +1120,8 @@
   }
 
   // ---------------- Balance domain power ----------------
-  function updateBalanceUI(){
-    var b = state.balance, lvl = num(state.level), bonus = Math.max(0, abilityMod("wis"));
-    var block = document.getElementById("balanceBlock");
-    if (!block) return;
-    block.hidden = !hasDomain("Balance");
-    block.classList.toggle("active", !!b.active);
-    document.getElementById("balanceUses").textContent = (b.used ? 0 : 1) + "/1 today";
-    var status;
-    if (b.active) status = "Active · +" + bonus + " AC · " + b.rounds + (b.rounds === 1 ? " round" : " rounds") + " left";
-    else if (b.used) status = "Used today";
-    else status = "Ready · +" + bonus + " AC for " + lvl + " rounds";
-    document.getElementById("balanceStatus").textContent = status;
-    document.getElementById("balanceActivate").disabled = !!b.active || !!b.used;
-    document.getElementById("balanceTick").disabled = !b.active;
-    document.getElementById("balanceEnd").disabled = !b.active;
-    renderBalanceBuff();
-  }
-  // The same Balance power on the Combat tab's buff card (shares the one use per day).
+  function updateBalanceUI(){ renderBalanceBuff(); }
+  // Balance domain power (1/day, Wis bonus to AC for 1 round per cleric level), on the Combat Buffs card.
   function renderBalanceBuff(){
     var box = document.getElementById("buffBalance");
     if (!box) return;
@@ -1192,28 +1161,6 @@
     }
     var end = document.getElementById("buffEndAll");
     if (end) end.disabled = !activeBuffs().length && !b.active;
-  }
-
-  function bindBalance(){
-    document.getElementById("balanceActivate").addEventListener("click", function(){
-      if (state.balance.active || state.balance.used) return;
-      state.balance = { active:true, rounds:Math.max(1, num(state.level)), used:1 };
-      recomputeDerived(); scheduleSave();
-    });
-    document.getElementById("balanceTick").addEventListener("click", function(){
-      if (!state.balance.active) return;
-      state.balance.rounds -= 1;
-      if (state.balance.rounds <= 0) { state.balance.active = false; state.balance.rounds = 0; }
-      recomputeDerived(); scheduleSave();
-    });
-    document.getElementById("balanceEnd").addEventListener("click", function(){
-      state.balance.active = false; state.balance.rounds = 0;
-      recomputeDerived(); scheduleSave();
-    });
-    document.getElementById("balanceReset").addEventListener("click", function(){
-      state.balance = { active:false, rounds:0, used:0 };
-      recomputeDerived(); scheduleSave();
-    });
   }
 
   // ---------------- Skills ----------------
@@ -2778,7 +2725,6 @@
     safe(bindTabs, "bindTabs");
     safe(bindLongTexts, "bindLongTexts");
     safe(renderBuild, "renderBuild");
-    safe(bindBalance, "bindBalance");
     safe(bindTurning, "bindTurning");
     safe(bindBuffs, "bindBuffs");
     safe(bindLevelUp, "bindLevelUp");

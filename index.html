@@ -73,7 +73,7 @@
         <div class="build-sec">
           <div class="bd-title">Domains</div>
           <div class="build-incs" id="buildDomains"></div>
-          <div class="hint">Two domains by the book; add more if a house rule allows. Write your own under House-rule domains, then pick it above. Changing them updates the Domains card, the domain slot (Magic tab), the Balance power on Armor Class and the Earth / Nature turning cards.</div>
+          <div class="hint">Two domains by the book; add more if a house rule allows. Write your own under House-rule domains, then pick it above. Changing them updates the Domains card, the domain slot (Magic tab), the Balance power (Combat Buffs) and the Earth / Nature turning cards.</div>
           <div class="bd-title" style="margin-top:12px">House-rule domains</div>
           <div id="buildCustomDomains"></div>
         </div>
@@ -138,22 +138,6 @@
           <div class="stat-box"><label>AC</label><div class="computed-value" id="out-ac-total">18</div></div>
           <div class="stat-box"><label>Touch</label><div class="computed-value" id="out-ac-touch">10</div></div>
           <div class="stat-box"><label>Flat-Foot</label><div class="computed-value" id="out-ac-ff">18</div></div>
-        </div>
-        <div class="power-block" id="balanceBlock">
-          <div class="power-head">
-            <div>
-              <div class="power-title">Balance Domain · Granted Power</div>
-              <div class="power-desc">1/day, free action: add Wis bonus to AC for 1 round per cleric level.</div>
-            </div>
-            <div class="power-uses" id="balanceUses">1/1</div>
-          </div>
-          <div class="power-status" id="balanceStatus">Ready</div>
-          <div class="power-actions">
-            <button class="power-btn primary" id="balanceActivate">Activate</button>
-            <button class="power-btn" id="balanceTick">−1 round</button>
-            <button class="power-btn" id="balanceEnd">End</button>
-            <button class="power-btn ghost" id="balanceReset">New day</button>
-          </div>
         </div>
         <details class="breakdown">
           <summary>Edit breakdown</summary>
@@ -284,9 +268,12 @@
       <div class="card" id="buffCard">
         <div class="card-head">
           <h2>Combat Buffs</h2>
-          <button class="section-edit-btn" id="buffEndAll" type="button"><span>End all</span></button>
+          <div class="buff-head-actions">
+            <button class="section-edit-btn" id="buffNewDay" type="button"><span>New day</span></button>
+            <button class="section-edit-btn" id="buffEndAll" type="button"><span>End all</span></button>
+          </div>
         </div>
-        <div class="hint">Tap a spell or power when you use it, tap again when it ends. The sheet's numbers update and turn light blue. Buffs that are on stay here; the others are under View more.</div>
+        <div class="hint">Tap a spell or power when you use it, tap again when it ends. Attacks, AC, saves, abilities, skills and hp update where they are on the sheet and turn light blue. New day ends every buff and recovers the Balance power's daily use.</div>
         <div class="buff-summary" id="buffSummary" hidden></div>
         <div id="buffBalance"></div>
         <div id="buffList"></div>

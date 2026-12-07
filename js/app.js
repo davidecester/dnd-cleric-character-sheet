@@ -165,13 +165,13 @@
   }
 
   // Level 7 (cleric 7): applied once to a sheet saved at level 6, through the guided level-up,
-  // so "Undo level 7" in the Character Build can reverse it. Hp roll 7; 2 skill points:
-  // 1 Concentration, 1 Knowledge (religion). No feat or ability increase at 7th.
+  // so "Undo level 7" in the Character Build can reverse it. Hp roll 8; 2 skill points:
+  // 1 Concentration, 1 Knowledge (the planes). No feat or ability increase at 7th.
   function levelUpTo7(saved){
     if (num(saved.levelRev) >= 7) return false;
     state.levelRev = 7;
     if (num(state.level) !== 6 || buildClasses().length !== 1) return false;
-    lu = { cls:luClassName(), step:0, roll:7, ability:"", skills:{ "Concentration":1, "Knowledge (religion)":1 }, feat:"", other:"" };
+    lu = { cls:luClassName(), step:0, roll:8, ability:"", skills:{ "Concentration":1, "Knowledge (the planes)":1 }, feat:"", other:"" };
     applyLevelUp();
     lu = null;
     computeBuild(true);

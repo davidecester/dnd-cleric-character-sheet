@@ -19,7 +19,7 @@ window.CaseFile = window.CaseFile || {};
     abilityRacial: { str:0, dex:0, con:0, int:0, wis:2, cha:2 },
     abilityItems:  { str:0, dex:0, con:0, int:0, wis:2, cha:0 },
     abilityIncreases: { "4":"wis" },
-    hpRolls: [8, 7, 7, 7, 7, 7, 7],
+    hpRolls: [8, 7, 7, 7, 7, 7, 8],
     // Planned feat progression (feat levels 1, 3, 6, 9…); the build card offers each one when it's due.
     featPlan: [
       { level:1,  name:"Quicken Spell" },
@@ -67,7 +67,7 @@ window.CaseFile = window.CaseFile || {};
     buildRev: 1,
     levelRev: 7,
     abilities: { str:18, dex:10, con:16, int:10, wis:23, cha:14 },
-    hp: { current:71, max:71 },
+    hp: { current:72, max:72 },
     bab: 5,
     ac: { armor:8, shield:2, dex:0, size:0, natural:0, deflection:0, misc:0 },
     saves: {
@@ -100,8 +100,8 @@ window.CaseFile = window.CaseFile || {};
       { name:"Jump", ability:"str", untrained:true, acp:1, cls:false, ranks:0, misc:0, editable:false },
       { name:"Knowledge (arcana)", ability:"int", untrained:false, acp:0, cls:true, ranks:0, misc:0, editable:true },
       { name:"Knowledge (history)", ability:"int", untrained:false, acp:0, cls:true, ranks:0, misc:0, editable:true },
-      { name:"Knowledge (religion)", ability:"int", untrained:false, acp:0, cls:true, ranks:9, misc:0, editable:true },
-      { name:"Knowledge (the planes)", ability:"int", untrained:false, acp:0, cls:true, ranks:0, misc:0, editable:true },
+      { name:"Knowledge (religion)", ability:"int", untrained:false, acp:0, cls:true, ranks:8, misc:0, editable:true },
+      { name:"Knowledge (the planes)", ability:"int", untrained:false, acp:0, cls:true, ranks:1, misc:0, editable:true },
       { name:"Listen", ability:"wis", untrained:true, acp:0, cls:false, ranks:0, misc:0, racial:2, editable:false },
       { name:"Move Silently", ability:"dex", untrained:true, acp:1, cls:false, ranks:0, misc:0, editable:false },
       { name:"Open Lock", ability:"dex", untrained:false, acp:0, cls:false, ranks:0, misc:0, editable:false },

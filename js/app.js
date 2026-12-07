@@ -727,17 +727,18 @@
       box.appendChild(btn);
     });
     var end = document.getElementById("buffEndAll");
-    if (end) end.disabled = !activeBuffs().length;
+    if (end) end.disabled = !activeBuffs().length && !(state.balance && state.balance.active);
   }
   // What the active buffs add up to, so the numbers on other tabs are visible from here.
   function renderBuffSummary(d){
     var box = document.getElementById("buffSummary");
     if (!box) return;
     box.innerHTML = "";
-    var bt = d.bt;
-    box.hidden = !bt.any;
-    if (!bt.any) return;
-    box.appendChild(el("div", "buff-active", "Active: " + bt.names.join(", ")));
+    var bt = d.bt, names = bt.names.slice();
+    if (hasDomain("Balance") && state.balance && state.balance.active) names.unshift("Balance (+" + Math.max(0, d.wis) + " AC)");
+    box.hidden = !names.length;
+    if (!names.length) return;
+    box.appendChild(el("div", "buff-active", "Active: " + names.join(", ")));
     var row = el("div", "stat-row");
     [["AC", d.acTotal, d.acBuffed], ["Touch AC", d.acTouch, d.acBuffed], ["Fort", signed(d.fort), d.saveBuff.fort],
      ["Ref", signed(d.ref), d.saveBuff.ref], ["Will", signed(d.will), d.saveBuff.will], ["Grapple", signed(d.grapple), d.grappleBuffed]
@@ -768,6 +769,7 @@
     if (!end) return;
     end.addEventListener("click", function(){
       state.buffs = { on:{} };
+      if (state.balance) { state.balance.active = false; state.balance.rounds = 0; }
       rebuild();
     });
     renderBuffs();
@@ -1119,6 +1121,48 @@
     document.getElementById("balanceActivate").disabled = !!b.active || !!b.used;
     document.getElementById("balanceTick").disabled = !b.active;
     document.getElementById("balanceEnd").disabled = !b.active;
+    renderBalanceBuff();
+  }
+  // The same Balance power on the Combat tab's buff card (shares the one use per day).
+  function renderBalanceBuff(){
+    var box = document.getElementById("buffBalance");
+    if (!box) return;
+    box.innerHTML = "";
+    if (!hasDomain("Balance")) return;
+    var b = state.balance || {}, bonus = Math.max(0, abilityMod("wis")), lvl = Math.max(1, num(state.level));
+    var btn = el("button", "power-block buff-toggle" + (b.active ? " active" : ""));
+    btn.type = "button";
+    btn.setAttribute("role", "switch");
+    btn.setAttribute("aria-checked", String(!!b.active));
+    btn.disabled = !b.active && !!b.used;
+    var head = el("div", "power-head"), txt = el("div");
+    txt.appendChild(el("div", "power-title", "Balance (domain power)"));
+    txt.appendChild(el("div", "buff-meta", "1/day · free action · " + lvl + " rounds"));
+    head.appendChild(txt);
+    head.appendChild(el("div", "power-uses", b.active ? "On · " + b.rounds + (b.rounds === 1 ? " round" : " rounds") : b.used ? "Used today" : "Off"));
+    btn.appendChild(head);
+    btn.appendChild(el("div", "power-desc", "+" + bonus + " to AC (your Wis bonus), touch and flat-footed AC too."));
+    btn.addEventListener("click", function(){
+      if (state.balance.active) { state.balance.active = false; state.balance.rounds = 0; }
+      else if (!state.balance.used) state.balance = { active:true, rounds:lvl, used:1 };
+      else return;
+      recomputeDerived(); scheduleSave();
+    });
+    box.appendChild(btn);
+    if (b.active) {
+      var acts = el("div", "power-actions buff-balance-actions");
+      var tick = el("button", "power-btn", "−1 round");
+      tick.type = "button";
+      tick.addEventListener("click", function(){
+        state.balance.rounds -= 1;
+        if (state.balance.rounds <= 0) { state.balance.active = false; state.balance.rounds = 0; }
+        recomputeDerived(); scheduleSave();
+      });
+      acts.appendChild(tick);
+      box.appendChild(acts);
+    }
+    var end = document.getElementById("buffEndAll");
+    if (end) end.disabled = !activeBuffs().length && !b.active;
   }
 
   function bindBalance(){

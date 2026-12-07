@@ -386,6 +386,7 @@ details.breakdown[open] summary::after{content:' ▴';}
 .buff-toggle.locked{cursor:default;opacity:.55;}
 .buff-toggle:disabled{color:inherit;}
 .buff-toggle.active .power-uses{color:var(--celestial);border-color:rgba(127,212,255,0.6);}
+.buff-balance-actions{margin:-2px 0 10px;}
 .buff-meta{font-family:var(--font-mono);font-size:11px;color:var(--text-2);margin-top:3px;}
 .buff-summary{margin:10px 0 12px;}
 .buff-active{font-size:13px;color:var(--celestial);margin-bottom:8px;}

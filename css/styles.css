@@ -377,6 +377,22 @@ details.breakdown[open] summary::after{content:' ▴';}
 .turn-stats b{color:var(--text-1);font-weight:500;}
 .stat-box.buffed{border-color:rgba(127,212,255,0.6);box-shadow:0 0 12px rgba(127,212,255,0.25);}
 .stat-box.buffed .computed-value{color:var(--celestial);}
+.stat-box.buffed input, .stat-box.buffed .signed span{color:var(--celestial);}
+.ability-cell.buffed{border-color:rgba(127,212,255,0.6);box-shadow:0 0 12px rgba(127,212,255,0.25);}
+.ability-cell.buffed input{color:var(--celestial);}
+.touch-block{margin-top:14px;}
+.touch-block .stat-row{margin-bottom:6px;}
+.buff-toggle{display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;margin:0 0 8px;}
+.buff-toggle.locked{cursor:default;opacity:.55;}
+.buff-toggle:disabled{color:inherit;}
+.buff-toggle.active .power-uses{color:var(--celestial);border-color:rgba(127,212,255,0.6);}
+.buff-meta{font-family:var(--font-mono);font-size:11px;color:var(--text-2);margin-top:3px;}
+.buff-summary{margin:10px 0 12px;}
+.buff-active{font-size:13px;color:var(--celestial);margin-bottom:8px;}
+.buff-summary .stat-row{flex-wrap:wrap;}
+.buff-summary .stat-box{min-width:calc(33.33% - 6px);flex:1 1 calc(33.33% - 6px);}
+.buff-notes{margin:0;padding-left:18px;font-size:12.5px;line-height:1.45;color:var(--text-2);}
+.buff-notes li{margin-bottom:3px;}
 
 /* ---------- Skills ---------- */
 .skill-head,.skill-row{display:grid;grid-template-columns:22px 1fr 48px 44px 42px;gap:6px;align-items:center;}

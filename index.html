@@ -271,6 +271,24 @@
           <div id="attacksList"></div>
           <button class="add-row-btn" id="addAttack"><span>Add attack</span></button>
         </div>
+        <div class="touch-block">
+          <div class="resist-title">Touch spells</div>
+          <div class="stat-row">
+            <div class="stat-box"><label>Melee touch</label><div class="computed-value" id="out-touch-melee">+9</div></div>
+            <div class="stat-box"><label>Ranged touch</label><div class="computed-value" id="out-touch-ranged">+5</div></div>
+          </div>
+          <div class="hint">Melee touch (inflict and cure spells on undead) = BAB + Str. Ranged touch (rays) = BAB + Dex. Both add attack bonuses from buffs and size, and hit the target's touch AC.</div>
+        </div>
+      </div>
+
+      <div class="card" id="buffCard">
+        <div class="card-head">
+          <h2>Combat Buffs</h2>
+          <button class="section-edit-btn" id="buffEndAll" type="button"><span>End all</span></button>
+        </div>
+        <div class="hint">Tap a spell when you cast it, tap again when it ends. Attacks, AC, saves, grapple, abilities, skills and hp across the sheet update and turn light blue.</div>
+        <div class="buff-summary" id="buffSummary" hidden></div>
+        <div id="buffList"></div>
       </div>
 
       <div class="card" id="combatFeatsCard" hidden>

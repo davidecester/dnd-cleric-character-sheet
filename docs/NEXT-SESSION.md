@@ -48,8 +48,8 @@ allowed books, table rulings); this file covers what was in progress and what's 
 
 - Lesser aasimar (Faerûn, Player's Guide to Faerûn): no level adjustment, Humanoid (planetouched);
   +2 Wis, +2 Cha; darkvision 18 m; resist acid/cold/electricity 5; Daylight 1/day; +2 Listen/Spot.
-- Cleric 6, Neutral Good. Base abilities 18/10/16/10/18/12; +1 Wis at level 4; Periapt of Wisdom +2.
-- HP rolls 8 (max at 1st), then 7s: 61 max. Skill ranks: Concentration 9, Knowledge (religion) 8, Diplomacy 1.
+- Cleric 7, Neutral Good. Base abilities 18/10/16/10/18/12; +1 Wis at level 4; Periapt of Wisdom +2.
+- HP rolls 8 (max at 1st), then 7s: 71 max. Skill ranks: Concentration 10, Knowledge (religion) 9, Diplomacy 1.
 - Feats: Quicken Spell (1), Divine Metamagic (Quicken Spell) (3), Extra Turning (6). No Power Attack (dropped by
   the owner; `featPlanRev` 2 swaps it on old sheets). Levels 9 to 18 open, with the pool above
   (Improved Toughness: +1 hp per level, worked into max hp by `featHp`). Divine

@@ -717,7 +717,8 @@
     btn.addEventListener("click", function(){
       state.buffs = state.buffs || { on:{} };
       state.buffs.on = state.buffs.on || {};
-      if (state.buffs.on[b.key]) delete state.buffs.on[b.key]; else state.buffs.on[b.key] = true;
+      if (state.buffs.on[b.key]) { delete state.buffs.on[b.key]; dropTempHp(b.key); }
+      else { state.buffs.on[b.key] = true; if (b.tempHp) gainTempHp(b.key, b.tempHp(casterLevel())); }
       rebuild();
     });
     return btn;
@@ -868,11 +869,13 @@
     document.getElementById("buffNewDay").addEventListener("click", function(){
       state.buffs = { on:{} };
       state.balance = { active:false, rounds:0, used:0 };
+      clearTempHp();
       rebuild();
     });
     end.addEventListener("click", function(){
       state.buffs = { on:{} };
       if (state.balance) { state.balance.active = false; state.balance.rounds = 0; }
+      clearTempHp();
       rebuild();
     });
     renderBuffs();
@@ -1487,6 +1490,25 @@
     var pct = Math.max(0, Math.min(100, (cur / max) * 100));
     document.getElementById("hpBarFill").style.width = pct + "%";
     fitHpInput("hp-current"); fitHpInput("hp-max");
+    showTempHp();
+  }
+  // Temporary hit points (Divine Power, Aid). They don't stack: a new source only counts if it
+  // gives more. They go when the spell that gave them ends (or End all / New day), and the
+  // −1/−5 buttons take them first. The box stays open while the field is being typed in.
+  function gainTempHp(key, n){
+    if (n > num(state.hp.temp)) { state.hp.temp = n; state.hp.tempFrom = key; }
+  }
+  function dropTempHp(key){
+    if (state.hp.tempFrom === key) clearTempHp();
+  }
+  function clearTempHp(){ state.hp.temp = 0; state.hp.tempFrom = ""; }
+  function showTempHp(){
+    var box = document.getElementById("hpTemp"), input = document.getElementById("hp-temp");
+    if (!box) return;
+    var t = num(state.hp.temp);
+    if (document.activeElement !== input) input.value = t;
+    box.hidden = t <= 0 && document.activeElement !== input;
+    input.style.width = "calc(" + Math.max(1, String(input.value).length) + "ch + 4px)";
   }
   // Size the hit point fields to their digits (2 to 4, or a minus sign), so 3-digit hp fits
   // and Safari, which crops text at the field's edge, has room for the last digit.
@@ -1500,11 +1522,24 @@
     bindField("hp-current", function(){ return state.hp.current; }, function(v){ state.hp.current = v; updateHpBar(); }, true);
     var hpMax = document.getElementById("hp-max");
     hpMax.value = state.hp.max; hpMax.readOnly = true; hpMax.title = "Max hp: set the rolls under Edit & level up → Character Build";
+    var hpTemp = document.getElementById("hp-temp");
+    hpTemp.addEventListener("input", function(){
+      state.hp.temp = hpTemp.value === "" ? 0 : Math.max(0, Number(hpTemp.value));
+      if (!state.hp.temp) state.hp.tempFrom = "";
+      showTempHp(); scheduleSave();
+    });
+    hpTemp.addEventListener("blur", showTempHp);
     updateHpBar();
     document.querySelectorAll("[data-hp]").forEach(function(btn){
       btn.addEventListener("click", function(){
         var delta = Number(btn.getAttribute("data-hp"));
-        var max = num(state.hp.max), cur = num(state.hp.current);
+        var max = num(state.hp.max), cur = num(state.hp.current), temp = num(state.hp.temp);
+        if (delta < 0 && temp > 0) {
+          var soak = Math.min(temp, -delta);
+          state.hp.temp = temp - soak;
+          if (!state.hp.temp) state.hp.tempFrom = "";
+          delta += soak;
+        }
         cur = Math.max(0, Math.min(max, cur + delta));
         state.hp.current = cur;
         document.getElementById("hp-current").value = cur;

@@ -171,6 +171,7 @@ window.CaseFile = window.CaseFile || {};
   // deflection, natural, armor (enhancement on armor), saves, skills, grapple.
   // Also: babFull (BAB = character level), large (size Large), temp, dr, notes.
   // acQuick: also a quick switch on the Overview's Armor Class card (acText = its short line).
+  // tempHp(cl): temporary hp gained when switched on (put in the Overview's hp card, lost when it ends).
   var COMBAT_BUFFS = [
     { key:"bless", name:"Bless", level:1, dur:function(cl){ return cl + " min"; },
       effects:function(){ return { mods:[["attack","morale",1]], notes:["+1 morale on saves against fear (Bless)."] }; },
@@ -184,6 +185,7 @@ window.CaseFile = window.CaseFile || {};
       desc:function(cl){ return "+" + Math.min(5, 2 + Math.floor(cl / 6)) + " deflection bonus to AC, touch AC too (+2, +1 per 6 caster levels)."; } },
     { key:"aid", name:"Aid", level:2, dur:function(cl){ return cl + " min"; },
       effects:function(cl){ return { mods:[["attack","morale",1]], temp:"1d8+" + Math.min(10, cl) + " (Aid)", notes:["+1 morale on saves against fear (Aid)."] }; },
+      tempHp:function(cl){ return 1 + Math.floor(Math.random() * 8) + Math.min(10, cl); },
       desc:function(cl){ return "+1 morale on attack rolls and on saves against fear, and 1d8+" + Math.min(10, cl) + " temporary hp. Doesn't stack with Bless's attack bonus."; } },
     { key:"bullsStrength", name:"Bull's Strength", level:2, dur:function(cl){ return cl + " min"; },
       effects:function(){ return { mods:[["str","enhancement",4]] }; },
@@ -200,6 +202,7 @@ window.CaseFile = window.CaseFile || {};
       desc:function(){ return "+1 luck on attack, weapon damage, saves and skill checks for you and allies; foes take −1. Doesn't stack with Divine Favor's luck."; } },
     { key:"divinePower", name:"Divine Power", level:4, dur:function(cl){ return cl + " rounds"; },
       effects:function(cl){ return { mods:[["str","enhancement",6]], babFull:true, temp:cl + " (Divine Power)" }; },
+      tempHp:function(cl){ return cl; },
       desc:function(cl){ return "Base attack becomes your character level (extra attacks when it reaches +6), +6 enhancement bonus to Strength, " + cl + " temporary hp."; } },
     { key:"righteousMight", name:"Righteous Might", level:5, dur:function(cl){ return cl + " rounds"; },
       effects:function(cl){

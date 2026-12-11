@@ -70,7 +70,8 @@ at the end of `styles.css`; check those widths too when adding or reordering car
 - Match the existing style: vanilla JS in an IIFE, ES5-style (`var`, `function`), no frameworks.
 - Colours for numbers: stat numbers are white (`--text-1`) whether the user types them or the sheet works them
   out (AC, saves, BAB, grapple, item counts…). Light blue (`--celestial`) on a stat box means a temporary boost
-  (e.g. Balance on AC, `.buffed`); don't use it to mark read-only values.
+  (e.g. Balance on AC, `.buffed`); don't use it to mark read-only values. Number colours come only from the `--num`
+  variable on `.stat-box` / `.ability-cell` (`.buffed` sets it to light blue): change the variable, don't add colour rules.
 - Text that the user reads in view mode should wrap, not be clipped by fixed-width inputs.
   The header uses a view/edit toggle (Edit / Done, SVG icons from `ICONS` via `paintToggle()`); reuse that pattern for
   other sections that need editing.

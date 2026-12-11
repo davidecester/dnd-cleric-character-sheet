@@ -194,22 +194,24 @@ input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0;}
 .ability-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;}
 .ability-cell{background:rgba(255,255,255,0.05);border:1px solid var(--glass-border);border-radius:var(--radius-md);padding:9px 4px;text-align:center;}
 .ability-cell label{display:block;font-family:var(--font-mono);font-size:10px;letter-spacing:1.5px;color:var(--text-2);margin-bottom:3px;}
-.ability-cell input{width:100%;padding:0;margin:0;background:transparent;border:none;color:var(--text-1);font-family:var(--font-mono);font-size:19px;font-weight:600;text-align:center;}
+.ability-cell input{width:100%;padding:0;margin:0;background:transparent;border:none;color:var(--num);font-family:var(--font-mono);font-size:19px;font-weight:600;text-align:center;}
 .ability-cell input:focus{outline:none;}
 .ability-mod{font-family:var(--font-mono);font-size:12.5px;color:var(--celestial);margin-top:1px;}
 
 /* ---------- Stat boxes (now can hold either input or computed value) ---------- */
+/* Number colour: every part of a number (sign, digits, typed or worked out) uses --num.
+   White normally; .buffed switches the variable to light blue. Change the variable, don't add colour rules. */
+.stat-box, .ability-cell{--num:var(--text-1);}
+.stat-box.buffed, .ability-cell.buffed{--num:var(--celestial);}
 .stat-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;}
 .stat-box{flex:1;min-width:64px;background:rgba(255,255,255,0.05);border:1px solid var(--glass-border);border-radius:var(--radius-md);padding:8px 4px;text-align:center;}
 .stat-box label{display:block;font-family:var(--font-mono);font-size:9px;letter-spacing:1px;color:var(--text-2);margin-bottom:4px;text-transform:uppercase;}
 .stat-box .signed{display:flex;align-items:center;justify-content:center;gap:0;}
-.stat-box .signed span{font-family:var(--font-mono);font-size:16px;color:var(--text-1);}
-/* Read-only BAB: sign and number both in the normal text colour, like Grapple */
-.stat-box .signed:has(input[readonly]) span, .stat-box input[readonly]{color:var(--text-1);}
+.stat-box .signed span{font-family:var(--font-mono);font-size:16px;color:var(--num);}
 .stat-box .signed input{width:3ch;flex:0 0 auto;padding:0;text-align:left;font-size:16px;}
-.stat-box input{width:100%;background:transparent;border:none;color:var(--text-1);font-family:var(--font-mono);font-size:16px;text-align:center;}
+.stat-box input{width:100%;background:transparent;border:none;color:var(--num);font-family:var(--font-mono);font-size:16px;text-align:center;}
 .stat-box input:focus{outline:none;}
-.computed-value{font-family:var(--font-mono);font-size:16px;color:var(--text-1);}
+.computed-value{font-family:var(--font-mono);font-size:16px;color:var(--num, var(--text-1));}
 
 /* ---------- HP block ---------- */
 .hp-block{background:rgba(255,255,255,0.05);border:1px solid var(--glass-border);border-radius:var(--radius-md);padding:13px 15px;margin-bottom:12px;}
@@ -381,10 +383,7 @@ details.breakdown[open] summary::after{content:' ▴';}
 .turn-stats{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-family:var(--font-mono);font-size:12px;color:var(--text-2);}
 .turn-stats b{color:var(--text-1);font-weight:500;}
 .stat-box.buffed{border-color:rgba(127,212,255,0.6);box-shadow:0 0 12px rgba(127,212,255,0.25);}
-.stat-box.buffed .computed-value{color:var(--celestial);}
-.stat-box.buffed input, .stat-box.buffed .signed span, .stat-box.buffed .signed:has(input[readonly]) span{color:var(--celestial);}
 .ability-cell.buffed{border-color:rgba(127,212,255,0.6);box-shadow:0 0 12px rgba(127,212,255,0.25);}
-.ability-cell.buffed input{color:var(--celestial);}
 .touch-block{margin-top:14px;}
 .touch-block .stat-row{margin-bottom:6px;}
 .buff-toggle{display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;margin:0 0 8px;}

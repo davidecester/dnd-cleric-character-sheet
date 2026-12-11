@@ -628,3 +628,20 @@ body.ref-page{padding-bottom:calc(32px + env(safe-area-inset-bottom));}
 .link-btn.ref-open span{flex:1;text-align:left;}
 .link-btn.ref-open .btn-icon{width:16px;height:16px;}
 @media (min-width:768px){ .link-btn.ref-open{margin-bottom:18px;} }
+/* Labels centred on their letters: text-box trims each label to cap height and baseline, so the
+   button centres the capitals themselves rather than the font's line box (which differs between
+   fonts and browsers). The 1.25em line plus margin/padding keeps the buttons their usual height.
+   Browsers without text-box (before Safari 18.2 / Chrome 133) keep the plain line box. */
+@supports (text-box: trim-both cap alphabetic){
+  .header-edit-btn > span, .section-edit-btn > span, .buff-more-btn > span, .add-row-btn > span,
+  .link-btn > span, .power-btn > span{
+    line-height:1.25;text-box:trim-both cap alphabetic;margin-block:calc((1.25em - 1cap) / 2);
+  }
+  .power-btn:not(:has(> span)), .hp-steppers button, .power-uses{
+    line-height:1.25;text-box:trim-both cap alphabetic;--tb:calc((1.25em - 1cap) / 2);
+  }
+  .power-btn:not(:has(> span)){padding-top:calc(9px + var(--tb));padding-bottom:calc(9px + var(--tb));}
+  .lu-row .power-btn:not(:has(> span)){padding-top:calc(8px + var(--tb));padding-bottom:calc(8px + var(--tb));}
+  .hp-steppers button{padding-top:calc(9px + var(--tb));padding-bottom:calc(9px + var(--tb));}
+  .power-uses{padding-top:calc(3px + var(--tb));padding-bottom:calc(3px + var(--tb));}
+}

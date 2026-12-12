@@ -98,6 +98,14 @@
     CF.storage.get(CF.STORAGE_KEY).then(function(res){
       var saved = null;
       if (res && res.value) { try { saved = JSON.parse(res.value); } catch(e){ saved = null; } }
+      // Same one-time update as fillPlay() in app.js, so the new texts show here even if
+      // this page is opened before the sheet.
+      if (saved && !(Number(saved.playRev) >= 1)) {
+        saved.howToPlay = DEFAULT_DATA.howToPlay;
+        saved.keyPhrases = DEFAULT_DATA.keyPhrases;
+        saved.playRev = 1;
+        CF.storage.set(CF.STORAGE_KEY, JSON.stringify(saved)).catch(function(){});
+      }
       var name = pick(saved, "name");
       if (name) document.getElementById("refName").textContent = name;
       renderPhrases(pick(saved, "keyPhrases"), document.getElementById("refPhrases"));

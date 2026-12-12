@@ -1485,10 +1485,17 @@
     });
   }
 
+  // With temporary hp the big number shows the total (hp + temp) in light blue and the bar grows a
+  // light-blue temp segment (the bar then spans max + temp). Tapping the number shows the real hp to edit.
   function updateHpBar(){
-    var cur = num(state.hp.current), max = num(state.hp.max) || 1;
-    var pct = Math.max(0, Math.min(100, (cur / max) * 100));
-    document.getElementById("hpBarFill").style.width = pct + "%";
+    var cur = num(state.hp.current), max = num(state.hp.max) || 1, temp = Math.max(0, num(state.hp.temp));
+    var span = max + temp;
+    document.getElementById("hpBarFill").style.width = Math.max(0, Math.min(100, (cur / span) * 100)) + "%";
+    document.getElementById("hpBarTemp").style.width = (temp / span) * 100 + "%";
+    var hpCur = document.getElementById("hp-current"), editing = document.activeElement === hpCur;
+    if (!editing) hpCur.value = temp > 0 ? cur + temp : cur;
+    hpCur.classList.toggle("hp-boosted", temp > 0 && !editing);
+    hpCur.title = temp > 0 ? "Total with temporary hp. Tap to edit your real hp (" + cur + ")." : "";
     fitHpInput("hp-current"); fitHpInput("hp-max");
     showTempHp();
   }
@@ -1520,6 +1527,9 @@
 
   function renderCoreStats(){
     bindField("hp-current", function(){ return state.hp.current; }, function(v){ state.hp.current = v; updateHpBar(); }, true);
+    var hpCurEl = document.getElementById("hp-current");
+    hpCurEl.addEventListener("focus", function(){ hpCurEl.value = state.hp.current; updateHpBar(); });
+    hpCurEl.addEventListener("blur", updateHpBar);
     var hpMax = document.getElementById("hp-max");
     hpMax.value = state.hp.max; hpMax.readOnly = true; hpMax.title = "Max hp: set the rolls under Edit & level up → Character Build";
     var hpTemp = document.getElementById("hp-temp");

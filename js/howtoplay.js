@@ -24,15 +24,22 @@
   var BULLET = /^[•\-*]\s+/;
   var NUMBER = /^\d+[.)]\s+/;
 
-  // "Act as a judge, not an executioner. When there's…" → the first sentence in bold,
-  // so each point can be found at a glance.
-  function itemText(li, text){
-    var m = text.match(/^(.{4,80}?[.!?])\s+(.+)$/);
+  // Words wrapped in **…** are bold. Without them, the first sentence (or the part up to a colon)
+  // is bold, so each point can be found at a glance.
+  function itemText(node, text){
+    if (/\*\*[^*]+\*\*/.test(text)) {
+      text.split(/\*\*([^*]+)\*\*/).forEach(function(part, i){
+        if (!part) return;
+        node.appendChild(i % 2 ? el("strong", null, part) : document.createTextNode(part));
+      });
+      return;
+    }
+    var m = text.match(/^(.{4,80}?[.!?:])\s+(.+)$/);
     if (m) {
-      li.appendChild(el("strong", null, m[1]));
-      li.appendChild(document.createTextNode(" " + m[2]));
+      node.appendChild(el("strong", null, m[1]));
+      node.appendChild(document.createTextNode(" " + m[2]));
     } else {
-      li.textContent = text;
+      node.textContent = text;
     }
   }
 
@@ -61,7 +68,10 @@
           list.appendChild(li);
         } else {
           list = null;
-          root.appendChild(el("p", "ref-para", l));
+          if (/^>\s*/.test(l)) { root.appendChild(el("p", "ref-motto", l.replace(/^>\s*/, ""))); continue; }
+          var p = el("p", "ref-para");
+          itemText(p, l);
+          root.appendChild(p);
         }
       }
     });

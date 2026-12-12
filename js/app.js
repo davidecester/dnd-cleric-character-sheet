@@ -77,6 +77,7 @@
         if (saved && addLedgerEntries(saved)) migrated = true;
         if (saved && trimDomainNotes(saved)) migrated = true;
         if (saved && fillStory(saved)) migrated = true;
+        if (saved && fillPlay(saved)) migrated = true;
         if (saved && swapMagicForEarth(saved)) migrated = true;
         if (saved && addConsumables(saved)) migrated = true;
         if (saved && quickenFeatPlan(saved)) migrated = true;
@@ -510,6 +511,15 @@
     if (num(saved.storyRev) >= 2) return false;
     ["appearance", "backstory", "ideal"].forEach(function(k){ state[k] = DEFAULT_DATA[k]; });
     state.storyRev = 2;
+    return true;
+  }
+
+  // Catchphrases and How to Play rework (Dec 2026): written over the old texts once. Later edits are kept.
+  function fillPlay(saved){
+    if (num(saved.playRev) >= 1) return false;
+    state.howToPlay = DEFAULT_DATA.howToPlay;
+    state.keyPhrases = DEFAULT_DATA.keyPhrases;
+    state.playRev = 1;
     return true;
   }
 

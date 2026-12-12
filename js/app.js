@@ -1485,12 +1485,13 @@
     });
   }
 
-  // With temporary hp the big numbers show hp + temp over max + temp in light blue, the real hp sit
+  // With temporary hp the big numbers show hp + temp over max + the temp gained (it stays while any last) in light blue, the real hp sit
   // small and grey above them, and the bar grows a light-blue temp segment (it spans max + temp).
   // Tapping the big number shows the real hp to edit.
   function updateHpBar(){
     var cur = num(state.hp.current), max = num(state.hp.max) || 1, temp = Math.max(0, num(state.hp.temp));
-    var span = max + temp;
+    var gained = temp > 0 ? Math.max(temp, num(state.hp.tempMax)) : 0; // the max stays up while any temp hp last
+    var span = max + gained;
     document.getElementById("hpBarFill").style.width = Math.max(0, Math.min(100, (cur / span) * 100)) + "%";
     document.getElementById("hpBarTemp").style.width = (temp / span) * 100 + "%";
     var hpCur = document.getElementById("hp-current"), editing = document.activeElement === hpCur;
@@ -1498,7 +1499,7 @@
     hpCur.classList.toggle("hp-boosted", temp > 0 && !editing);
     hpCur.title = temp > 0 ? "Total with temporary hp. Tap to edit your real hp (" + cur + ")." : "";
     var hpMax = document.getElementById("hp-max"), real = document.getElementById("hpReal");
-    hpMax.value = temp > 0 ? max + temp : num(state.hp.max);
+    hpMax.value = temp > 0 ? span : num(state.hp.max);
     hpMax.classList.toggle("hp-boosted", temp > 0);
     real.hidden = !(temp > 0);
     real.textContent = cur + " / " + num(state.hp.max);
@@ -1509,12 +1510,12 @@
   // gives more. They go when the spell that gave them ends (or End all / New day), and the
   // −1/−5 buttons take them first. The box stays open while the field is being typed in.
   function gainTempHp(key, n){
-    if (n > num(state.hp.temp)) { state.hp.temp = n; state.hp.tempFrom = key; }
+    if (n > num(state.hp.temp)) { state.hp.temp = n; state.hp.tempMax = n; state.hp.tempFrom = key; }
   }
   function dropTempHp(key){
     if (state.hp.tempFrom === key) clearTempHp();
   }
-  function clearTempHp(){ state.hp.temp = 0; state.hp.tempFrom = ""; }
+  function clearTempHp(){ state.hp.temp = 0; state.hp.tempMax = 0; state.hp.tempFrom = ""; }
   function showTempHp(){
     var box = document.getElementById("hpTemp"), input = document.getElementById("hp-temp");
     if (!box) return;
@@ -1541,6 +1542,7 @@
     var hpTemp = document.getElementById("hp-temp");
     hpTemp.addEventListener("input", function(){
       state.hp.temp = hpTemp.value === "" ? 0 : Math.max(0, Number(hpTemp.value));
+      state.hp.tempMax = state.hp.temp; // a typed amount is the new pool
       if (!state.hp.temp) state.hp.tempFrom = "";
       showTempHp(); scheduleSave();
     });
@@ -1553,7 +1555,7 @@
         if (delta < 0 && temp > 0) {
           var soak = Math.min(temp, -delta);
           state.hp.temp = temp - soak;
-          if (!state.hp.temp) state.hp.tempFrom = "";
+          if (!state.hp.temp) { state.hp.tempFrom = ""; state.hp.tempMax = 0; }
           delta += soak;
         }
         cur = Math.max(0, Math.min(max, cur + delta));

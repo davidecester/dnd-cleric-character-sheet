@@ -1485,27 +1485,29 @@
     });
   }
 
-  // With temporary hp the big numbers show hp + temp over max + the temp gained (it stays while any last) in light blue, and the bar grows a light-blue temp segment (it spans max + temp).
+  // With temporary hp the big numbers show hp + temp over max + the temp gained (until the buff ends) in light blue, and the bar grows a light-blue temp segment (it spans max + temp).
   // Tapping the big number shows the real hp to edit.
   function updateHpBar(){
     var cur = num(state.hp.current), max = num(state.hp.max) || 1, temp = Math.max(0, num(state.hp.temp));
-    var gained = temp > 0 ? Math.max(temp, num(state.hp.tempMax)) : 0; // the max stays up while any temp hp last
+    var gained = Math.max(temp, num(state.hp.tempMax)); // the max stays up until the buff that gave them ends
     var span = max + gained;
     document.getElementById("hpBarFill").style.width = Math.max(0, Math.min(100, (cur / span) * 100)) + "%";
-    document.getElementById("hpBarTemp").style.width = (temp / span) * 100 + "%";
+    var tempBar = document.getElementById("hpBarTemp");
+    tempBar.style.width = (temp / span) * 100 + "%";
+    tempBar.style.display = temp > 0 ? "" : "none"; // no glow left over once they are spent
     var hpCur = document.getElementById("hp-current"), editing = document.activeElement === hpCur;
-    if (!editing) hpCur.value = temp > 0 ? cur + temp : cur;
-    hpCur.classList.toggle("hp-boosted", temp > 0 && !editing);
-    hpCur.title = temp > 0 ? "Total with temporary hp. Tap to edit your real hp (" + cur + ")." : "";
+    if (!editing) hpCur.value = gained > 0 ? cur + temp : cur;
+    hpCur.classList.toggle("hp-boosted", gained > 0 && !editing);
+    hpCur.title = gained > 0 ? "Total with temporary hp. Tap to edit your real hp (" + cur + ")." : "";
     var hpMax = document.getElementById("hp-max");
-    hpMax.value = temp > 0 ? span : num(state.hp.max);
-    hpMax.classList.toggle("hp-boosted", temp > 0);
+    hpMax.value = gained > 0 ? span : num(state.hp.max);
+    hpMax.classList.toggle("hp-boosted", gained > 0);
     fitHpInput("hp-current"); fitHpInput("hp-max");
     showTempHp();
   }
   // Temporary hit points (Divine Power, Aid). They don't stack: a new source only counts if it
   // gives more. They go when the spell that gave them ends (or End all / New day), and the
-  // −1/−5 buttons take them first. The box stays open while the field is being typed in.
+  // −1/−5 buttons take them first. Max hp + the temp gained stay shown until that spell ends. The box stays open while the field is being typed in.
   function gainTempHp(key, n){
     if (n > num(state.hp.temp)) { state.hp.temp = n; state.hp.tempMax = n; state.hp.tempFrom = key; }
   }
@@ -1518,7 +1520,7 @@
     if (!box) return;
     var t = num(state.hp.temp);
     if (document.activeElement !== input) input.value = t;
-    box.hidden = t <= 0 && document.activeElement !== input;
+    box.hidden = t <= 0 && num(state.hp.tempMax) <= 0 && document.activeElement !== input;
     input.style.width = "calc(" + Math.max(1, String(input.value).length) + "ch + 4px)";
   }
   // Size the hit point fields to their digits (2 to 4, or a minus sign), so 3-digit hp fits
@@ -1539,8 +1541,7 @@
     var hpTemp = document.getElementById("hp-temp");
     hpTemp.addEventListener("input", function(){
       state.hp.temp = hpTemp.value === "" ? 0 : Math.max(0, Number(hpTemp.value));
-      state.hp.tempMax = state.hp.temp; // a typed amount is the new pool
-      if (!state.hp.temp) state.hp.tempFrom = "";
+      if (state.hp.temp > 0) state.hp.tempMax = state.hp.temp; // a typed amount is the new pool
       showTempHp(); scheduleSave();
     });
     hpTemp.addEventListener("blur", showTempHp);
@@ -1552,7 +1553,6 @@
         if (delta < 0 && temp > 0) {
           var soak = Math.min(temp, -delta);
           state.hp.temp = temp - soak;
-          if (!state.hp.temp) { state.hp.tempFrom = ""; state.hp.tempMax = 0; }
           delta += soak;
         }
         cur = Math.max(0, Math.min(max, cur + delta));

@@ -221,9 +221,6 @@ input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0;}
 .hp-values input{background:transparent;border:none;color:var(--text-1);font-size:25px;font-weight:600;width:calc(2.4ch + 12px);min-width:0;height:auto;line-height:1.3;padding:0 6px 2px 2px;text-align:right;-webkit-appearance:none;appearance:none;}
 .hp-values input:focus{outline:none;}
 .hp-values input.hp-boosted, .hp-values input.hp-max.hp-boosted{color:var(--celestial) !important;}
-/* Real hp, small and grey above the light-blue total while temporary hp last */
-.hp-real{font-family:var(--font-mono);font-size:10.5px;color:var(--text-2);margin:12px 0 -4px 4px;}
-.hp-real[hidden]{display:none;}
 .hp-sep{color:var(--text-2);font-size:17px;}
 .hp-max{color:var(--text-2) !important;font-size:15px !important;padding:0 4px 2px 4px !important;text-align:left !important;font-weight:400 !important;}
 /* Temporary hp (Divine Power, Aid): light blue, after max hp; taken first by the −1/−5 buttons. */

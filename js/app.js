@@ -1485,8 +1485,7 @@
     });
   }
 
-  // With temporary hp the big numbers show hp + temp over max + the temp gained (it stays while any last) in light blue, the real hp sit
-  // small and grey above them, and the bar grows a light-blue temp segment (it spans max + temp).
+  // With temporary hp the big numbers show hp + temp over max + the temp gained (it stays while any last) in light blue, and the bar grows a light-blue temp segment (it spans max + temp).
   // Tapping the big number shows the real hp to edit.
   function updateHpBar(){
     var cur = num(state.hp.current), max = num(state.hp.max) || 1, temp = Math.max(0, num(state.hp.temp));
@@ -1498,11 +1497,9 @@
     if (!editing) hpCur.value = temp > 0 ? cur + temp : cur;
     hpCur.classList.toggle("hp-boosted", temp > 0 && !editing);
     hpCur.title = temp > 0 ? "Total with temporary hp. Tap to edit your real hp (" + cur + ")." : "";
-    var hpMax = document.getElementById("hp-max"), real = document.getElementById("hpReal");
+    var hpMax = document.getElementById("hp-max");
     hpMax.value = temp > 0 ? span : num(state.hp.max);
     hpMax.classList.toggle("hp-boosted", temp > 0);
-    real.hidden = !(temp > 0);
-    real.textContent = cur + " / " + num(state.hp.max);
     fitHpInput("hp-current"); fitHpInput("hp-max");
     showTempHp();
   }

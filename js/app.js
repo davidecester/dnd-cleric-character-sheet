@@ -1501,7 +1501,7 @@
     hpMax.value = temp > 0 ? max + temp : num(state.hp.max);
     hpMax.classList.toggle("hp-boosted", temp > 0);
     real.hidden = !(temp > 0);
-    real.textContent = "Real hp " + cur + " / " + num(state.hp.max);
+    real.textContent = cur + " / " + num(state.hp.max);
     fitHpInput("hp-current"); fitHpInput("hp-max");
     showTempHp();
   }
